@@ -1,8 +1,13 @@
 import type { ReactNode } from "react";
 
 import { AdminNavigation } from "@/app/_components/admin-navigation";
+import { requireAdministrator } from "@/app/_lib/supabase/admin";
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  await requireAdministrator();
+
   return (
     <div className="min-h-screen bg-surface-subtle text-primary">
       <a

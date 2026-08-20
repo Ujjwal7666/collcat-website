@@ -58,9 +58,27 @@
 - Added a small, explicitly temporary UI-only mock-content module for Services and Case Studies; it is not a proposed data schema and has no Supabase connection.
 - Added browser-local enquiry validation and a non-persistent submission preview. No enquiry is sent, stored, or notified in this phase.
 
-### Phase 3 — Backend decision gates / Supabase foundation
+### Phase 3E — Backend decision gates (completed)
 
-- Resolve the locked Service/Case Study field, authentication/session/role, enquiry privacy/retention/status, and media storage/rights decisions before any dependent Supabase, admin, or enquiry-delivery implementation.
+- Resolved the conceptual MVP fields and workflows for Services, Case Studies, Enquiries, administrator access, and optional primary media without creating any Supabase resources or schema.
+- Kept privacy/consent/retention/deletion, spam protection, final asset rights, and final content as explicit production gates. See `docs/DATABASE.md`.
+
+### Phase 4 — Supabase architecture (completed)
+
+- Defined the implementation-ready entity, access, RLS, Storage, integration, naming, index, constraint, and migration-order architecture in `docs/DATABASE.md` without creating any Supabase resource.
+- Phase 5 may begin only after a Supabase project/local development choice and the documented pre-implementation privacy, spam, admin-provisioning, and media-validation gates are resolved or explicitly deferred from the affected capability.
+
+### Phase 5 — Supabase foundation + integration (completed with live-validation blocker)
+
+- Added the official Supabase runtime/SSR packages and CLI, local configuration, sanitized environment template, ordered migrations, RLS/Storage/Auth foundation, and server-only Next.js client/data boundaries.
+- Preserved mock-driven public pages and deferred login UI, route enforcement, CMS CRUD, media upload/rendering, public dynamic content, and enquiry persistence.
+- Local migration execution is blocked until Docker Desktop/Podman is available; no remote project was created as a workaround. Resolve the documented privacy, spam, provisioning, and media gates before their dependent Phase 6 work.
+
+### Phase 6 — Authentication + security (completed with live-validation blocker)
+
+- Implemented the approved `/admin/login`, server-side sign-in/sign-out, claim-plus-membership authorization, generic access-denied route, safe return paths, protected admin route group, and narrow Next.js 16 session-refresh Proxy.
+- Kept the public website and temporary fixtures intact. No CMS page, CRUD, dynamic public query, media upload, persistent enquiry, password recovery, public signup, or additional role was added.
+- Build and lint validate the code boundary. Docker/Podman and Supabase credentials remain unavailable, so live Auth/session/RLS testing must occur before Phase 7 uses protected data.
 
 ### Phase 3 — Implementation
 

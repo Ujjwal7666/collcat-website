@@ -12,15 +12,15 @@ Supabase is the sole approved backend platform. Its PostgreSQL database is the p
 
 ## Confirmed conceptual data requirements
 
-No schema is defined in this document. The following entities are conceptual requirements for later technical design:
+The following early conceptual summary is superseded by the implementation-ready Phase 4 design below. It remains as requirements history; it is not an implemented schema.
 
 | Entity | Purpose | Key relationships / concerns |
 | --- | --- | --- |
-| Services | Publish the active consultancy catalogue and its detail pages. | May have category/subservice structure, ordering, featured/published state, service media, and SEO slug. Exact fields TBD. |
+| Services | Publish the active consultancy catalogue and its detail pages. | Ordering, featured/published state, optional primary media, and SEO slug are defined in the Phase 4 architecture. |
 | Projects / case studies | Publish completed-work stories independently from Services. | In the MVP, may optionally relate to one primary service; a service may be related to zero or more case studies. Client identity and outcomes require permissions/verification; includes published/featured state, media, and SEO slug. |
-| Enquiries | Enable admins to review visitor contact submissions. | Includes validated submitted data, review status, timestamps, retention/privacy rules, and limited authorized access. Exact fields TBD. |
+| Enquiries | Enable admins to review visitor contact submissions. | Required submission/workflow fields are defined in the Phase 4 architecture; legal retention/privacy fields remain pending. |
 | Media/assets | Supply approved service/project media. | Alt text, associations, access control, file limits, and retention must be defined before Storage use. |
-| Admin identity | Protect administration. | Supabase Auth identity and authorization boundary; exact roles/permissions TBD. |
+| Admin identity | Protect administration. | Supabase Auth identity plus a single Administrator membership boundary; future roles are excluded. |
 | Company information | Optional MVP entity. | Only needed if the client confirms admin editing of company/contact/settings content. |
 
 ### Conceptual access requirements
@@ -39,22 +39,308 @@ No schema is defined in this document. The following entities are conceptual req
 - Define and test Row Level Security alongside every user-accessible table or storage path.
 - Validate untrusted input and enforce authorization before data mutations.
 
-## To define
+## Remaining implementation gates
 
-- TODO — To be decided during requirements/design phase: Supabase project setup and local development workflow.
-- TODO — To be decided during requirements/design phase: schema, entities, relationships, migrations, and seed data.
-- TODO — To be decided during requirements/design phase: authentication needs, user roles, and authorization model.
-- TODO — To be decided during requirements/design phase: dynamic content model, storage needs, retention, and backup expectations.
-- TODO — To be decided during requirements/design phase: required environment variable names and `.env.example` contents.
+- TODO — To be decided during requirements/design phase: Supabase project selection and whether the team can use a local CLI/Docker workflow.
+- TODO — To be decided during requirements/design phase: legal/privacy, consent, retention/deletion/anonymisation and spam requirements for persistent enquiries.
+- TODO — To be decided during requirements/design phase: initial administrators, provisioning/recovery procedure, exact image validation limits, and asset rights/confidentiality approval.
+- TODO — To be decided during requirements/design phase: final validation/slug-normalisation/archive details, backup expectations, and the implemented `.env.example` values.
 
 ## Phase 1 and 2A requirements impact
 
 - Services, projects/case studies, enquiries, media/assets, and protected admin identity are confirmed conceptual needs. This is still not an approved schema.
-- Contact-form processing, notifications, consent, retention, exact fields, role model, media limits, and optional company settings remain undecided. Do not create a table, bucket, policy, or integration until technical design is approved.
+- Contact-form processing, notifications, consent, retention, media limits, and optional company settings remain undecided. The Phase 4 architecture resolves the MVP entity/access model but does not authorize creating a table, bucket, policy, or integration.
 - Supabase Auth is the approved future authentication mechanism; authentication code and Supabase configuration are out of scope for Phase 2A.
 
 ## Phase 2 final approval gate
 
 - **CONFIRMED:** Phase 3 may design and implement only the Supabase capabilities necessary for Services, Case Studies, Enquiries, approved media, and protected administrator access.
-- **TO BE CONFIRMED before dependent implementation:** exact content/enquiry fields, enquiry statuses and retention, admin roles, Row Level Security policy model, media upload/retention constraints, and consent/privacy requirements.
+- **SUPERSEDED BY PHASE 4:** MVP content/enquiry fields, enquiry statuses, the single Administrator boundary, RLS model, and Storage structure are now architected below. Legal/privacy, media limits, spam, and provisioning remain implementation gates.
 - **FUTURE:** Email notification, additional dynamic company settings, and any unapproved integration are not assumed by the schema or platform design.
+
+## Phase 3E — Backend decision gates
+
+This section resolves the conceptual MVP inputs for Phase 4. It is not a database schema: it does not prescribe tables, column names, data types, constraints, indexes, policies, or storage paths.
+
+### Services — MVP content model
+
+Services describe Collcat's current offer. They are not completed-work records and do not own repeated Case Study data.
+
+| Classification | Content or system information | Why it is needed |
+| --- | --- | --- |
+| **CONFIRMED required** | Title, public slug, card summary, main description, draft/published state, listing order, and created/updated audit timestamps. | Supports the Service listing, detail route, admin editing, stable public URLs, publishing, and basic administration. |
+| **CONFIRMED required capability** | Optional selection for Home-featured presentation. | Home may show selected published Services, but no Service is required to be featured. |
+| **CONFIRMED required behavior** | Related Case Studies are resolved from the Case Study's optional primary-Service relationship. | Preserves the one-Service-to-many-Case-Studies MVP relationship without duplicating relationships on Service records. |
+| **PROPOSED optional** | SEO title and description overrides; use title and summary when absent. | Supports page-specific metadata without making extra editorial fields mandatory. |
+| **PROPOSED optional** | One primary Service image with alt text. | Supports approved media treatment; a Service remains publishable without media. |
+| **PROPOSED optional** | A short category/eyebrow label. | May aid editorial grouping, but no category navigation, filtering, or schema is approved. |
+| **FUTURE** | Subservice collections, flexible content blocks, multiple images, revisions, scheduling, multi-language content, and redirects for changed slugs. | Not required by approved MVP routes. |
+
+### Case Studies — MVP content model
+
+Case Studies represent completed work or success stories. They remain structurally and editorially separate from Services.
+
+| Classification | Content or system information | Why it is needed |
+| --- | --- | --- |
+| **CONFIRMED required** | Title, public slug, listing summary, main story/narrative, draft/published state, listing order, and created/updated audit timestamps. | Supports the Case Studies listing, a meaningful detail page, stable public URLs, publishing, and admin management. |
+| **CONFIRMED optional** | One primary related Service. | Enables contextual linking and related Case Studies on Service details; a Case Study can be published without a relationship. |
+| **CONFIRMED optional** | Challenge, approach/solution, and outcome/result. | A detail page renders each section only when approved content exists; none may be fabricated. |
+| **CONFIRMED optional** | Client name, anonymised client/context label, year/date, and primary image with alt text. | Each depends on permissions, confidentiality, content availability, and approved assets. |
+| **CONFIRMED required capability** | Optional selection for Home-featured presentation. | Supports selected published Case Studies without requiring one to be featured. |
+| **PROPOSED optional** | SEO title and description overrides; use title and summary when absent. | Supports page metadata while keeping the basic editorial form small. |
+| **FUTURE** | Multiple Service relationships, filters, search, pagination, galleries, metrics as a structured data feature, revisions, scheduling, and changed-slug redirects. | Excluded from the approved MVP. |
+
+### Enquiries — MVP information and workflow
+
+Enquiries are a simple private lead-review workflow, not a CRM.
+
+| Classification | Decision |
+| --- | --- |
+| **CONFIRMED required capture** | Name, email address, and message. Submission time and the current handling status are system-managed information. |
+| **CONFIRMED optional capture** | Organisation and telephone number. They must not block a visitor from making an enquiry. |
+| **CONFIRMED workflow** | An accepted enquiry begins as **New**. Authorized admins may change it to **In review** or **Closed**. Closing records the handling state only; it does not itself delete the enquiry. |
+| **CONFIRMED admin actions** | List, inspect private details, and change handling status. No CRM pipeline, assignment, notes, bulk operation, or automated communication is in MVP. |
+| **CONFIRMED validation** | Validate required fields, a well-formed email, practical input limits, and clear server-side error feedback. Browser validation complements—not replaces—the server-side rules. |
+| **TO BE CONFIRMED — production gate** | Privacy notice wording, lawful basis/consent requirement, retention period, deletion/anonymisation procedure, and who may action deletion requests. These must be approved before production enquiry storage is enabled. |
+| **TO BE CONFIRMED — production gate** | Spam-protection approach. It must be selected before public submission is enabled. |
+| **FUTURE** | Email notifications, confirmation emails, lead assignment, tags, internal notes, exports, and CRM integration. |
+
+### Admin authentication and access
+
+| Classification | Decision |
+| --- | --- |
+| **CONFIRMED** | Supabase Auth is the intended MVP authentication provider; an active authenticated session is required for every `/admin` route and admin mutation. |
+| **CONFIRMED** | Public visitors have no access to admin routes or private content. An authenticated user must also pass the future server-side administrator authorization boundary; signing in alone is insufficient. |
+| **PROPOSED** | Provide a non-navigational `/admin/login` entry route. An unauthenticated request for an admin route redirects there with a safe return path; a signed-in but unauthorized user receives a generic access-denied result without protected data. |
+| **PROPOSED** | Use one MVP access level: **Administrator**. It can manage Services, Case Studies, and Enquiries. This avoids unapproved granular roles while keeping authorization explicit. |
+| **FUTURE** | Invitations, multiple editorial roles, SSO, password-policy customization, audit-log UI, and granular content/enquiry permissions. |
+
+### Media workflow
+
+| Classification | Decision |
+| --- | --- |
+| **CONFIRMED** | Services and Case Studies may each have zero or one optional primary image in MVP. A record is not blocked from publication solely because it has no image. |
+| **CONFIRMED** | The future admin workflow must let an authorized administrator choose/upload the primary image and provide meaningful alt text for informative media. Intentionally decorative media uses empty alt text only when it carries no information. |
+| **CONFIRMED** | Supabase Storage is the intended MVP storage solution when upload support is implemented. Storage is not configured in this phase. |
+| **PROPOSED** | Accept common web image formats and reject non-image files, unsafe dimensions, and oversized files with clear feedback. Exact allowed formats, size limits, dimension limits, and optimisation process are Phase 4 technical-design inputs. |
+| **TO BE CONFIRMED — production gate** | The client/content publisher is responsible for confirming asset ownership, licences, client permissions, and any confidentiality restrictions before publication. |
+| **FUTURE** | Multiple-image galleries, image reordering, focal-point editing, video, documents, automated transformations, and asset-library reuse management. |
+
+### Content and asset blockers
+
+| Item | Current classification | Effect |
+| --- | --- | --- |
+| Official header logo | **CONFIRMED available** | Does not block Phase 4 or launch. The supplied asset is already used in the public header. |
+| Final company copy, service copy, and Case Study content | **CONTENT POPULATION BLOCKER** | Does not block Phase 4 architecture; blocks replacing the preview content and production publication. |
+| Approved Case Study attribution, outcomes, and confidentiality decisions | **CONTENT PUBLICATION BLOCKER** | Does not block the model; blocks publication of each affected Case Study. |
+| Approved primary images and rights | **CONTENT QUALITY/PUBLICATION BLOCKER** | Does not block the technical workflow; media remains optional, but missing approved assets may block intended visual publication. |
+| Direct contact details | **PRODUCTION CONTACT BLOCKER** | Does not block architecture; blocks publishing final contact pathways. |
+| Privacy notice, consent decision, retention/deletion policy, and spam approach | **PRODUCTION ENQUIRY BLOCKER** | Blocks enabling persistent public enquiry collection. |
+| Legal/footer links and social destinations | **PRODUCTION LAUNCH BLOCKER if required** | Does not block the content/admin architecture; blocks final legal/social publication when applicable. |
+| Hosting decision | **DEPLOYMENT BLOCKER ONLY** | Does not block local technical design or implementation. |
+
+### Phase 4 technical-design input
+
+Phase 4 must design, but not assume beyond this decision record:
+
+- A Services persistence model for the required editorial/publishing/ordering data, with optional metadata and primary-media support.
+- A separate Case Studies persistence model, with the optional single primary-Service relationship and optional story sections/context/media.
+- A private Enquiries model for required/optional capture, the `New` → `In review` → `Closed` workflow, and approved retention/deletion behavior.
+- Supabase Auth integration for `/admin/login`, protected routes, authenticated sessions, and the single Administrator authorization boundary.
+- Supabase Storage structure for optional primary Service/Case Study images, access rules, validation, and alt-text/rights workflow.
+- Tables, columns, relationships, constraints, indexes, RLS/security policies, storage paths, authentication architecture, and migration order are defined below; they remain unimplemented until the next approved phase.
+
+## Phase 4 — Implementation-ready Supabase architecture
+
+This architecture records the approved technical design only. It does **not** create a Supabase project, schema, migration, bucket, policy, user, environment file, or application integration.
+
+### Decision classification
+
+- **CONFIRMED:** Supabase provides the sole PostgreSQL database, Auth, and Storage platform. Services, Case Studies, and Enquiries are separately managed dynamic concerns. A Case Study may reference one optional primary Service. Published content alone is public; Enquiries are private; the MVP has one Administrator access boundary; each content record may have zero or one primary image.
+- **PROPOSED:** The entity, RLS, private-media, SSR integration, and migration design below is the smallest practical implementation of those confirmed requirements. It should be adopted for Phase 5 unless a documented blocker changes it.
+- **TO BE CONFIRMED:** Legal basis/notice/consent, retention/deletion/anonymisation rules, spam defence, administrator provisioning and recovery procedure, exact media limits, rights/confidentiality confirmation, and local Supabase CLI/Docker availability.
+- **FUTURE:** Multiple roles, invitations, SSO, audit-log UI, customer accounts, multiple Service relationships, galleries, media-library reuse, scheduling, revisions, full-text search, analytics, notifications, and CRM integration.
+
+### Entities and naming
+
+| Entity | Proposed physical name | Purpose | Access boundary |
+| --- | --- | --- | --- |
+| Service | `public.services` | The active consultancy offer and its public detail data. | Published rows public-read; Administrators manage all states. |
+| Case Study | `public.case_studies` | A completed-work story, kept editorially separate from Services. | Published rows public-read; Administrators manage all states. |
+| Enquiry | `public.enquiries` | Private visitor lead-review record; not a CRM. | Administrators only, except controlled server insertion. |
+| Administrator membership | `public.admin_users` | Allows one Supabase Auth identity to access the MVP admin area. | No public access; membership is used by authorization checks. |
+| Auth identity | `auth.users` | Supabase-managed administrator identity and session source. | Managed by Supabase Auth; not an application profile table. |
+
+**CONFIRMED:** table names are plural `snake_case`; identifiers are UUIDs; timestamps use `timestamptz`; foreign keys use `<referenced_singular>_id`; booleans use `is_` prefixes; and enum values are lower `snake_case`. Human-facing status labels remain title case in the UI.
+
+**PROPOSED:** application tables live in the `public` schema, while any RLS helper is placed in a non-exposed `private` schema. No generic `projects`, `media`, `profiles`, category, tag, join, or CMS tables are needed for the MVP.
+
+### Services schema design
+
+| Field | Purpose | Classification |
+| --- | --- | --- |
+| `id` | Stable UUID primary key. | **CONFIRMED** |
+| `title` | Public and admin-facing Service name. | **CONFIRMED** |
+| `slug` | Unique, stable public URL segment for `/services/[slug]`. | **CONFIRMED** |
+| `summary` | Concise listing/card and default SEO-description source. | **CONFIRMED** |
+| `description` | Main Service detail content. | **CONFIRMED** |
+| `status` | `draft`, `published`, or proposed `archived`; only `published` is public. | **CONFIRMED** for draft/published; **PROPOSED** for archived |
+| `sort_order` | Deterministic listing order. | **CONFIRMED** |
+| `is_featured` | Optional Home selection. | **CONFIRMED** |
+| `primary_image_path`, `primary_image_alt` | Optional private-bucket object path and meaningful alternative text. | **CONFIRMED** |
+| `seo_title`, `seo_description` | Optional overrides; title/summary remain fallbacks. | **CONFIRMED** |
+| `published_at`, `created_at`, `updated_at` | Publication and basic audit timestamps. | **CONFIRMED** for created/updated; **PROPOSED** for published-at |
+| `eyebrow` / category label | Optional editorial grouping/display label, not a separate taxonomy. | **PROPOSED** |
+
+### Case Studies schema design
+
+| Field | Purpose | Classification |
+| --- | --- | --- |
+| `id` | Stable UUID primary key. | **CONFIRMED** |
+| `title`, `slug`, `summary`, `story` | Listing, detail, and stable `/projects/[slug]` support. | **CONFIRMED** |
+| `service_id` | Nullable foreign key to `services.id`; the sole MVP primary-Service relationship. | **CONFIRMED** |
+| `challenge`, `approach`, `outcome` | Optional story sections; absent content must not be fabricated. | **CONFIRMED** |
+| `client_name`, `client_context`, `project_year` | Optional permitted attribution/context/year. | **CONFIRMED** |
+| `status`, `sort_order`, `is_featured` | Publication, deterministic listing order, and optional Home selection. | **CONFIRMED** |
+| `primary_image_path`, `primary_image_alt` | Optional one-image support. | **CONFIRMED** |
+| `seo_title`, `seo_description` | Optional metadata overrides. | **CONFIRMED** |
+| `published_at`, `created_at`, `updated_at` | Publication and audit timestamps. | **CONFIRMED** for created/updated; **PROPOSED** for published-at |
+
+**CONFIRMED relationship:** `case_studies.service_id` is nullable, indexed, and uses `ON DELETE SET NULL`. A Service can therefore have zero or more Case Studies, while a Case Study can remain public without a Service. It is not a join table and does not imply multiple-service tagging.
+
+### Enquiries schema design
+
+| Field | Purpose | Classification |
+| --- | --- | --- |
+| `id` | Stable UUID primary key. | **PROPOSED** |
+| `name`, `email`, `message` | Required visitor contact and enquiry information. | **CONFIRMED** |
+| `organisation`, `telephone` | Optional visitor-provided context. | **CONFIRMED** |
+| `status` | `new`, `in_review`, or `closed`, rendered as **New**, **In review**, and **Closed**. | **CONFIRMED** |
+| `submitted_at`, `updated_at`, `closed_at` | Submission, workflow, and closure timestamps. | **CONFIRMED** for submitted-at; **PROPOSED** for updated/closed-at |
+| privacy/consent/retention fields | Must match an approved legal/privacy decision before collection begins. | **TO BE CONFIRMED** |
+
+**CONFIRMED:** an enquiry is never publicly listed or read. “Closed” is a review state, not deletion. No notes, assignee, tags, exports, notifications, or CRM fields belong to MVP.
+
+### Publishing, integrity, and indexing
+
+**CONFIRMED integrity rules**
+
+- Use unique slugs per entity and require nonblank trimmed titles, summaries, descriptions/stories, names, emails, and messages where the Phase 3E model marked them required.
+- Restrict content and enquiry statuses to their approved values. Require a non-negative `sort_order`.
+- If `primary_image_path` is present, require a nonblank alternative text unless the content publisher explicitly records the image as decorative in a later approved workflow. An image itself never becomes mandatory for publication.
+- Enforce the Case Study foreign key and preserve the Case Study with a null relationship when its Service is deleted.
+- Treat client name, client context, year, challenge, approach, outcome, media, and SEO overrides as nullable optional content. Do not populate them from temporary fixtures.
+
+**PROPOSED indexes**
+
+- Unique B-tree index on `services.slug` and on `case_studies.slug`.
+- Partial published-listing indexes ordered by `sort_order` (and a stable secondary key) for Services and Case Studies.
+- Partial published-featured indexes for `is_featured = true` when the Home query requires them.
+- B-tree index on `case_studies.service_id` for related Case Study lookups.
+- Enquiry admin-list index on `(status, submitted_at DESC)`.
+- The primary key on `admin_users.user_id` supports authorization membership checks; no premature search index is required.
+
+**TO BE CONFIRMED:** final text lengths, exact slug normalisation/redirect policy, exact year range, archive-versus-hard-delete policy, and the content validation contract used by the admin form. These choices affect migrations and must be fixed before schema implementation, but do not alter the MVP entity boundary.
+
+### Authentication and authorization architecture
+
+- **CONFIRMED:** Supabase Auth is the administrator identity/session provider. Public users have no account requirement and no access to `/admin`.
+- **PROPOSED:** administrators use an email-and-password login at `/admin/login`; public self-registration is disabled. A trusted operator provisions allowed Auth users and inserts/removes the matching `admin_users.user_id` membership outside the public CMS.
+- **CONFIRMED:** every `/admin` request and admin mutation verifies a current authenticated session **and** active `admin_users` membership on the server. Unauthenticated requests redirect to `/admin/login` with a validated internal return URL. Authenticated non-members receive a generic access-denied result without private data.
+- **CONFIRMED:** membership itself is the single MVP Administrator level; no role column, application-controlled role claim, or advanced RBAC model is required.
+- **TO BE CONFIRMED:** initial administrator identities, recovery/reset procedure, and whether email/password is accepted for production. An alternate approved provider would replace the login mechanism, not the membership/RLS boundary.
+
+### RLS and security architecture
+
+**CONFIRMED:** enable RLS on every application table and use database policy enforcement as a defense-in-depth boundary. Do not rely on route protection or UI visibility alone.
+
+| Resource | Public/anonymous access | Authenticated Administrator access | Server-only exception |
+| --- | --- | --- | --- |
+| `services` | `SELECT` published rows only. | Read and create/update/archive/delete all rows. | None by default. |
+| `case_studies` | `SELECT` published rows only. | Read and create/update/archive/delete all rows. | None by default. |
+| `enquiries` | No direct database access. | Read/list and update approved workflow fields; deletion remains disabled until policy is approved. | Validated public form insertion only. |
+| `admin_users` | No access. | No general CMS management in MVP. | Trusted provisioning/revocation only. |
+| `storage.objects` in `content-media` | No direct object listing or reading. | Upload/read/update/delete only within the approved bucket/path convention. | Generate short-lived URLs after published-content verification. |
+
+**PROPOSED:** policies call a schema-qualified, non-exposed `private.is_admin()` security-definer helper that checks `admin_users` using `auth.uid()`. It avoids recursive membership policies and keeps authorization data out of user-editable metadata. The helper must have a fixed safe search path and no public execute exposure. Policies should use `(select private.is_admin())` and explicit authenticated checks where appropriate.
+
+**PROPOSED:** the public enquiry endpoint/server action validates input, applies the approved anti-spam control, and uses a server-only service-role client for insertion. There is intentionally no permissive anonymous insert RLS policy. The service-role key is never sent to the browser and is not used for ordinary admin content mutations.
+
+### Storage architecture
+
+- **CONFIRMED:** use Supabase Storage only for the optional single primary image on a Service or Case Study.
+- **PROPOSED:** create one **private** bucket named `content-media`, rather than a public bucket. Bucket-relative object paths are `services/<service-id>/primary/<filename>` and `case-studies/<case-study-id>/primary/<filename>`.
+- **PROPOSED:** administrator uploads are authorized by Storage RLS; public pages do not read the bucket directly. Server-side code first verifies published associated content, then issues a short-lived signed URL for rendering. This prevents draft media from becoming generally discoverable merely because it was uploaded.
+- **TO BE CONFIRMED:** allowed MIME types, maximum file size, maximum dimensions, image optimisation/transformation approach, signed-URL lifetime, and whether a decorative-image flag is needed.
+- **TO BE CONFIRMED before publication:** asset ownership, licence, client permission, and confidentiality approval. Storage preserves a file; it does not establish publication rights.
+
+### Migration order (design only)
+
+1. **Foundation:** establish UUID/timestamp conventions, content/enquiry status types, and the non-exposed authorization-helper schema.
+2. **Administrator boundary:** add `admin_users` referencing Supabase `auth.users`; implement the safe authorization helper and trusted provisioning process.
+3. **Content:** add `services`, then `case_studies` with its nullable foreign key, validation constraints, timestamps, and indexes.
+4. **Enquiries:** add `enquiries`, its approved workflow status, validation constraints, timestamps, and admin-list index. Do not add privacy fields until the legal decision is approved.
+5. **RLS:** enable and test table policies for public published-only reads, administrator mutations, private enquiries, and membership isolation.
+6. **Storage:** create the private `content-media` bucket with its approved restrictions and `storage.objects` policies; test administrator access and server-generated public signed URLs.
+7. **Integration and data:** add Next.js clients/server boundaries, then replace UI fixtures only with approved content. No fixture import is assumed.
+
+**CONFIRMED:** this is an ordering plan, not a request to create migrations or Supabase resources now. Each future migration must be version-controlled, reversible where practical, and tested against a clean local database before shared-environment use.
+
+### Local development and Next.js boundary
+
+- **PROPOSED:** use a local Supabase CLI/Docker stack for development once the team confirms it is available; keep schema/policy/storage configuration as reviewed migrations. A separate non-production Supabase project may be used only if local development is unavailable and the client/team approves it.
+- **PROPOSED:** future `.env.local` uses `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for intentional public configuration, plus a server-only `SUPABASE_SERVICE_ROLE_KEY`. These values are not created or configured in this phase; a sanitized `.env.example` follows only when the values are implemented.
+- **CONFIRMED:** create a cookie-based SSR Supabase client for server-rendered admin/session work. Keep browser data access minimal; ordinary public content and admin mutations pass through typed server-side repository/action boundaries. The service-role client is isolated in a server-only module.
+- **CONFIRMED:** no browser component receives a service-role key, no route trusts client-supplied administrator state, and no mock object is treated as a database record.
+
+### Security review
+
+- **CONFIRMED:** RLS protects all application data; route guards supplement rather than replace it. Public read policies are explicitly state-scoped, so drafts, archived content, and Enquiries cannot leak through a direct API request.
+- **CONFIRMED:** the authorization decision comes from controlled membership data, not user-editable metadata. All privileged work rechecks session and membership server-side.
+- **CONFIRMED:** public enquiry creation is a narrowly scoped server capability with validation; no enquiry reads or updates are exposed publicly.
+- **PROPOSED:** log only operational errors without enquiry message/body or secret values, return generic authorization failures, and validate all slug, form, status, and storage-path input at server boundaries.
+- **TO BE CONFIRMED:** legal privacy requirements, retention/deletion process, spam/rate-limit provider or mechanism, incident/backup expectations, and production hosting/security configuration.
+
+### Exact Phase 5 prerequisites
+
+1. Confirm a Supabase project and whether the team can run the local CLI/Docker workflow; obtain development credentials through a secure channel.
+2. Approve or defer from the first release the privacy notice/basis, consent wording, retention/deletion/anonymisation procedure and authority, and spam control required before persistent enquiries are enabled.
+3. Confirm the administrator provisioning/login and recovery procedure, including the initial authorized account(s).
+4. Confirm media formats, size/dimension limits, signed-URL lifetime, and rights/confidentiality checks for uploaded assets.
+5. Resolve the archive-versus-hard-delete and final validation/slug-normalisation details before applying the content-management migrations to a shared environment or building the dependent CMS workflow.
+
+## Phase 5 — Implemented foundation
+
+### Supabase tooling and environment
+
+- **CONFIRMED IMPLEMENTED:** `@supabase/supabase-js`, `@supabase/ssr`, and the official `supabase` CLI are installed. The CLI initialized `supabase/config.toml` for the local workspace; local public sign-up is disabled and the local redirect allow-list uses `http://127.0.0.1:3000`.
+- **CONFIRMED IMPLEMENTED:** `.env.example` documents exactly `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and server-only `SUPABASE_SERVICE_ROLE_KEY`. `.env.local` remains ignored and no values were added.
+- **CONFIRMED IMPLEMENTED:** the application does not instantiate a Supabase client until its relevant helper is called, so missing local credentials do not disrupt the existing mock-driven public build.
+
+### Migration implementation
+
+| Order | Migration | Contents |
+| --- | --- | --- |
+| 1 | `20260820000100_admin_authorization.sql` | UUID support, `content_status`, `admin_users`, and the non-exposed `private.is_admin()` helper. |
+| 2 | `20260820000200_content.sql` | `services` and `case_studies`, optional Case Study Service foreign key, constraints, indexes, and timestamp triggers. |
+| 3 | `20260820000300_enquiries.sql` | Private `enquiries`, approved status values, integrity checks, index, and timestamp trigger. |
+| 4 | `20260820000400_security_and_storage.sql` | RLS, explicit table grants, published-content policies, private-enquiry policies, private `content-media` bucket, and administrator-only Storage policy. |
+
+- **CONFIRMED IMPLEMENTED IN MIGRATIONS:** direct anonymous access is limited to published Services and Case Studies; there is no anonymous Enquiry policy. Authenticated non-administrators can only read their own administrator-membership row and published content.
+- **CONFIRMED IMPLEMENTED IN APPLICATION BOUNDARIES:** the service-role client is server-only and reserved for later validated enquiry insertion and verified signed-media URLs. Ordinary content mutations are intended to use the cookie session and RLS, not the service role.
+- **BLOCKED:** `npx supabase start` cannot run because `docker` and `podman` are unavailable. Consequently, migration execution, live RLS/Storage/Auth testing, and connection verification have not been claimed as complete.
+
+### Deferred safeguards and workflow
+
+- **DEFERRED:** no public enquiry insert is implemented until privacy/consent/retention/deletion and spam decisions are approved.
+- **DEFERRED:** the Storage bucket has no final MIME, size, dimension, transformation, or signed-URL-lifetime configuration because those inputs remain unapproved. No UI can upload to it in this phase.
+- **CONFIRMED IMPLEMENTED:** no public route consumes database content and no mock fixture was deleted. Phase 6 adds only the protected Administrator login/session boundary; it does not activate CMS data or public dynamic content.
+
+## Phase 6 — Authentication and security implementation
+
+- **CONFIRMED IMPLEMENTED:** email/password sign-in uses the cookie-oriented server Supabase client and an Administrator-only Server Action. There is no public registration, no client-side service-role usage, and no user enumeration in sign-in feedback.
+- **CONFIRMED IMPLEMENTED:** `getAdministratorAccess()` calls `auth.getClaims()` to validate the current identity and then checks `admin_users`. `requireAdministrator()` redirects unauthenticated callers to `/admin/login` and authenticated non-members to `/admin/access-denied`.
+- **CONFIRMED IMPLEMENTED:** `safeAdminReturnPath()` accepts only `/admin` or `/admin/...`, preventing external/open redirect destinations. Sign-out invalidates the local Supabase session and redirects to login.
+- **CONFIRMED IMPLEMENTED:** `proxy.ts` runs only for `/admin` paths and refreshes cookie-based Auth sessions with `getClaims()`. Responses that receive refreshed Auth cookies preserve Supabase-provided cache-prevention headers.
+- **TO BE CONFIRMED / BLOCKED:** no `.env.local`, local Supabase runtime, or approved remote development project exists. Therefore actual sign-in, membership, sign-out, migration, RLS, and Storage behavior cannot be live-tested yet.
+- **DEFERRED:** password recovery, password-reset email configuration, account provisioning/recovery UI, multi-factor authentication, multiple roles, and all CMS/content/enquiry capabilities.

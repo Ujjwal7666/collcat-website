@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { signOutAdministrator } from "@/app/_lib/supabase/auth-actions";
+
 const adminLinks = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/services", label: "Services" },
@@ -20,6 +22,11 @@ export function AdminNavigation() {
               {item.label}
             </Link>
           ))}
+          <form action={signOutAdministrator}>
+            <button type="submit" className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-primary hover:bg-brand-100 hover:text-brand-900">
+              Sign out
+            </button>
+          </form>
         </div>
       </nav>
     </header>

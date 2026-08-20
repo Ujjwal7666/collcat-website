@@ -137,12 +137,63 @@ No visible blog, news, testimonials, careers, ecommerce catalogue, checkout, cus
 
 ## Feature decisions still required
 
-- TODO — To be decided during requirements/design phase: approved active services, primary journeys, acceptance criteria, service priority, and final public terminology.
-- TODO — To be decided during requirements/design phase: enquiry notification, consent, retention, deletion/archival, and anti-spam requirements.
-- TODO — To be decided during requirements/design phase: administrator roles, publishing authority, media workflow, and optional company/settings management.
-- TODO — To be decided during requirements/design phase: case-study field set, confidentiality rules, blog, testimonial, booking, payment, customer authentication, and client-portal scope.
-- TODO — To be decided during requirements/design phase: analytics, legal, SEO, accessibility, and localization requirements.
+- TODO — To be decided during requirements/design phase: approved active Services, final content, service priority, and final public terminology if “Case Studies” is not retained.
+- TODO — To be decided during requirements/design phase: enquiry consent, retention, deletion/anonymisation, and anti-spam requirements; notifications remain future scope.
+- TODO — To be decided during requirements/design phase: administrator provisioning/recovery, media validation/rights workflow, and optional company/settings management.
+- TODO — To be decided during requirements/design phase: Case Study confidentiality decisions, blog, testimonial, booking, payment, customer authentication, and client-portal scope.
+- TODO — To be decided during requirements/design phase: analytics, legal, localization, and production hosting requirements.
 
 ## Feature documentation rule
 
 Before implementation, add each approved feature's purpose, intended users, acceptance criteria, data needs, access rules, and relevant dependencies here or in a linked feature brief.
+
+## Phase 3E — MVP workflow decisions
+
+This is a feature-level decision record; the conceptual fields and Phase 4 technical-design input are maintained in `docs/DATABASE.md`.
+
+### Services and Case Studies
+
+- **CONFIRMED:** Services require title, slug, summary, description, publication state, and listing order. Home-featured selection is an optional capability; SEO overrides and one optional primary image are not required to publish.
+- **CONFIRMED:** Case Studies require title, slug, summary, story, publication state, and listing order. The primary related Service, challenge, approach, outcome, client/context, date/year, media, and SEO overrides are optional so unapproved evidence is never implied.
+- **CONFIRMED:** A Case Study may optionally relate to one primary Service. Services and Case Studies remain independent content types and lists.
+- **FUTURE:** Multiple related Services, filtering, search, pagination, galleries, revisions, scheduling, and richer content blocks.
+
+### Administration and access
+
+- **CONFIRMED:** All admin routes and mutations require an authenticated, authorized administrator. A signed-in account without administrator authorization must not receive private content.
+- **PROPOSED:** The MVP has one Administrator access level and a non-navigational `/admin/login` entry. Unauthenticated visitors redirect to sign in; unauthorized signed-in users receive a generic access-denied state.
+- **FUTURE:** Invitations, editors/reviewers, SSO, granular permissions, and audit-log tooling.
+
+### Enquiries
+
+- **CONFIRMED:** Capture name, email, and message; organisation and telephone are optional. Authorized administrators can view the enquiry and move it through **New**, **In review**, and **Closed**.
+- **CONFIRMED:** This is a private, lightweight enquiry review flow—not a CRM. Closing an enquiry does not delete it.
+- **TO BE CONFIRMED before persistent public submission:** privacy/consent wording and basis, retention duration, deletion/anonymisation procedure, deletion authority, and spam protection.
+- **FUTURE:** Notifications, auto-replies, assignment, notes, tags, exports, and CRM integrations.
+
+### Media
+
+- **CONFIRMED:** Services and Case Studies may have one optional primary image in MVP. An authorized administrator will manage it in a future admin flow; meaningful media needs descriptive alt text.
+- **CONFIRMED:** Supabase Storage is the intended future MVP solution for this optional media.
+- **TO BE CONFIRMED before production publication:** asset ownership, licence, client permission, and confidentiality confirmation.
+- **FUTURE:** Galleries, video, documents, focal-point controls, and a shared asset library.
+
+## Phase 4 architecture decisions
+
+- **CONFIRMED:** The public Services and Case Studies features are backed by separate records and public reads may return only published records. A Case Study's optional primary-Service reference provides the only MVP relationship.
+- **CONFIRMED:** Enquiries are private. A visitor does not receive database read access or an enquiry-management capability; authorized administrators review and update the three approved statuses.
+- **PROPOSED:** The public form submits to a validated Next.js server boundary rather than directly to Supabase. That boundary will create the enquiry only after the outstanding privacy and spam gates are resolved.
+- **PROPOSED:** Primary images remain optional content fields. Administrators upload/manage them through a private Storage workflow; published public pages receive time-limited server-generated URLs rather than a public bucket listing.
+- **TO BE CONFIRMED:** The policy required to enable persistent public enquiry submission and exact image upload restrictions.
+
+## Phase 5 foundation status
+
+- **CONFIRMED IMPLEMENTED:** The future Services/Case Studies public data boundary exists but is not attached to any page, preserving the approved temporary fixture experience until the dynamic-public phase.
+- **CONFIRMED IMPLEMENTED IN MIGRATIONS:** published-only public reads, private Enquiries, the optional Case Study → Service relationship, and administrator-managed content/storage boundaries.
+- **DEFERRED:** Admin dashboard functionality, login UI and route enforcement, CRUD, media selection/upload, signed-media rendering, and all Enquiry submission/review UI behavior.
+
+## Phase 6 authentication feature status
+
+- **CONFIRMED IMPLEMENTED:** Administrators can use `/admin/login` to sign in, receive an internal-only return path, access the protected `/admin` foundation route after membership verification, and sign out.
+- **CONFIRMED IMPLEMENTED:** an authenticated account that is not an administrator sees the generic access-denied result and can sign out to use a different account.
+- **DEFERRED:** the dashboard remains an access-confirmation placeholder; Services, Case Studies, and Enquiries management are still Phase 7 CMS work.

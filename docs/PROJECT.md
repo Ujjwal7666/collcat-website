@@ -2,7 +2,7 @@
 
 ## Status
 
-**Current phase:** Phase 3C + 3D complete — Public website UI
+**Current phase:** Phase 6 complete — Authentication and security
 
 This repository is the independent implementation of the new Collcat website. The existing public website is reference-only for the company's branding, logo, visual identity, content direction, and general structure. Its source code, implementation, architecture, and deployment are out of scope.
 
@@ -224,10 +224,30 @@ The Phase 1 proposed sitemap has been superseded by the Phase 2A confirmed prote
 
 ## Open requirements
 
-- TODO — To be decided during requirements/design phase: business goals, audiences, content, sitemap, and page requirements.
-- TODO — To be decided during requirements/design phase: brand assets and final visual design system.
-- TODO — To be decided during requirements/design phase: exact administrator roles, authorization rules, authentication flow, notifications, and integrations.
-- TODO — To be decided during requirements/design phase: analytics, legal, SEO, performance, and hosting requirements.
+- TODO — To be decided during requirements/design phase: final company positioning, approved company/service/case-study copy, direct contact details, and publishable case-study attribution/outcomes.
+- TODO — To be decided during requirements/design phase: exact administrator provisioning/recovery procedure, initial authorized accounts, and any future notification/integration requirement.
+- TODO — To be decided during requirements/design phase: privacy/consent/retention/deletion requirements, spam protection, media validation limits and rights, analytics, legal, and production hosting.
+
+## Phase 4 architecture impact
+
+- **CONFIRMED:** The MVP will use separate `services`, `case_studies`, and private `enquiries` data entities, together with Supabase Auth identities and an administrator-membership boundary. A Case Study may hold one optional primary Service relationship; the relationship never merges the two content types.
+- **CONFIRMED:** Public routes can only read records in the published state. Enquiries have no public read path. The approved public URL structure remains `/services/[slug]` and `/projects/[slug]`.
+- **PROPOSED:** `/admin/login` remains the entry route for a cookie-backed Supabase Auth session. Only accounts present in the administrator-membership boundary may access `/admin` or mutate dynamic content.
+- **TO BE CONFIRMED before persistent public enquiries or production launch:** the privacy notice/basis, consent wording, retention period, deletion/anonymisation procedure and authority, spam protection, and final content/assets/rights.
+- **FUTURE:** Multiple admin roles, customer accounts, CRM integration, multiple Service relationships, galleries, and all scope excluded by the Phase 2 implementation lock.
+
+## Phase 5 foundation status
+
+- **CONFIRMED IMPLEMENTED:** Version-controlled Supabase migrations, a local Supabase CLI configuration, an ignored local environment strategy, typed server-only Supabase clients, administrator-membership helpers, and unpublished public-content repositories now exist.
+- **CONFIRMED UNCHANGED:** Public routes still use their explicit UI-only mock data. The contact form remains local-only and no remote Supabase project, credentials, enquiry persistence, admin CMS, admin login UI, or media upload workflow has been configured.
+- **BLOCKED:** Migrations and RLS cannot be executed against a local stack until Docker Desktop or Podman is installed and available on PATH, or a separately approved non-production Supabase project is supplied.
+
+## Phase 6 authentication and security status
+
+- **CONFIRMED IMPLEMENTED:** `/admin/login` provides the email/password Administrator login entry; `/admin` uses a protected route group, verified Supabase claims, and `admin_users` membership. A server-side logout is available in the protected navigation and access-denied state.
+- **CONFIRMED IMPLEMENTED:** unauthenticated requests are redirected to login with a validated internal `/admin` return path. Authenticated users without an `admin_users` row receive `/admin/access-denied` and no protected content.
+- **CONFIRMED IMPLEMENTED:** a Next.js 16 `proxy.ts` refreshes cookie sessions only for `/admin` paths. Authorization remains server-side and is never delegated solely to Proxy.
+- **DEFERRED:** password recovery, administrator provisioning UI, CMS workflows, and public dynamic data. Live Auth/RLS verification remains blocked until a local stack or approved development project/credentials is available.
 
 ## Source of truth
 

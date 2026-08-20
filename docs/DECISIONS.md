@@ -92,6 +92,30 @@ Record material architectural, product, design, data, security, and dependency d
 - **Rationale:** The client supplied this as the official Collcat logo and requested that it replace the temporary text fallback.
 - **Consequences:** An unchanged project copy is stored at `public/brand/collcat-logo.png`. The public header renders it with intrinsic `363 × 363` dimensions, responsive 48px display sizing, and `Collcat logo` alternative text. No other asset, page, backend, or navigation architecture has changed.
 
+## 2026-08-20 — Phase 3E backend decision gates
+
+- **Decision:** Establish the conceptual MVP content, access, enquiry, and media boundaries before designing Supabase.
+- **Rationale:** The public UI has confirmed which information is needed, but schema, security, and storage architecture must follow a deliberate content/workflow decision rather than temporary mock data.
+- **Consequences:** Services require title/slug/summary/description/publication/order; Case Studies require title/slug/summary/story/publication/order and may optionally relate to one Service. Enquiries use a minimal `New` → `In review` → `Closed` review flow. The proposed MVP uses a single Administrator access level and `/admin/login`; Supabase Storage is intended for optional primary media. Privacy/retention/deletion, consent, spam protection, exact upload limits, final asset permissions, and final content remain decision gates before dependent production behavior.
+
+## 2026-08-20 — Phase 4 Supabase architecture
+
+- **Decision:** Use four application entities—`services`, `case_studies`, `enquiries`, and `admin_users`—with Supabase `auth.users` as the administrator identity source.
+- **Rationale:** This is the smallest model that supports independent dynamic Services and Case Studies, a private enquiry workflow, and the approved single Administrator authorization boundary without introducing a general-purpose CMS or RBAC system.
+- **Consequences:** A Case Study has a nullable primary-Service foreign key; published-only public visibility and private enquiry access are enforced by RLS. The private `content-media` bucket is accessed by administrators under RLS, while server-rendered public pages obtain time-limited signed URLs only for published associated content. A server-only service-role boundary is permitted only for validated public enquiry insertion and media signing. No schema, policy, bucket, client, or migration has been created by this architecture phase.
+
+## 2026-08-20 — Phase 5 Supabase foundation and integration
+
+- **Decision:** Implement the approved Supabase foundation as version-controlled migrations plus typed, server-only Next.js boundaries, while retaining the mock-driven public UI.
+- **Rationale:** The foundation must establish data/security contracts before later CMS and dynamic-public work, without enabling unresolved enquiry or media workflows prematurely.
+- **Consequences:** Added `@supabase/supabase-js`, `@supabase/ssr`, and the official Supabase CLI; created local CLI configuration, `.env.example`, four migrations, RLS policies, a private media bucket definition, and service/admin/content helpers. No credentials, remote project, migration execution, live database access, page data replacement, login UI, CMS, upload, or enquiry persistence was added. Docker/Podman absence blocks local runtime validation.
+
+## 2026-08-20 — Phase 6 Administrator authentication boundary
+
+- **Decision:** Use Supabase cookie-based email/password sessions with a single `admin_users` membership check to protect the Administrator area.
+- **Rationale:** This implements the approved MVP without public registration, metadata-based roles, a second authentication system, or unapproved RBAC complexity.
+- **Consequences:** `/admin/login` signs in through a Server Action; `/admin` verifies Auth claims and membership; unverified callers go to login and signed-in non-members receive a generic access-denied route. A narrow Next.js 16 Proxy refreshes `/admin` sessions but does not replace server-side checks or RLS. Password recovery and account provisioning remain deferred. Live verification remains blocked without a Supabase environment.
+
 ## Open decisions
 
-- TODO — To be decided during requirements/design phase: detailed field sets, admin roles/authentication flow, data schema, policy model, testing strategy, integrations, legal/privacy requirements, approved assets, and production hosting.
+- TODO — To be decided during requirements/design phase: exact validation/slug/archive details, administrator provisioning/recovery, spam control, privacy/consent/retention/deletion requirements, approved final content/assets and rights, testing strategy, integrations, and production hosting.

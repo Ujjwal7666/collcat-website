@@ -39,7 +39,7 @@ The application uses the Next.js App Router at the repository root. The present 
 
 - A protected admin dashboard is required for services, projects/case studies, and enquiries. Future public route requirements include service and project detail routes with SEO-friendly slugs; future admin routes include `/admin`, `/admin/services`, `/admin/projects`, and `/admin/enquiries`.
 - Dynamic services, projects/case studies, and enquiries require Supabase-backed content. Supabase Auth must be evaluated for protected administrative access.
-- This does not yet determine folder structure, route-group implementation, server/client boundaries, API/Route Handler shape, Supabase client configuration, schema, policies, media storage, or exact roles. Those remain Phase 3 technical-design decisions.
+- This does not authorize Supabase implementation. Phase 4 defines the MVP entity, access, RLS, Storage, and server-boundary architecture; actual clients, Route Handlers/Server Actions, migrations, and policies wait for the gated implementation phase.
 
 ## Phase 2B information-architecture impact
 
@@ -60,10 +60,42 @@ The application uses the Next.js App Router at the repository root. The present 
 
 - **CONFIRMED:** The Phase 2 route, layout, rendering-boundary, state-handling, and design-system decisions are the implementation baseline.
 - **CONFIRMED:** Phase 3 may add Supabase/PostgreSQL, Supabase Auth, Supabase Storage, and Next.js server-side behavior only to implement the locked dynamic Services, Case Studies, Enquiries, media, and protected admin requirements.
-- **TO BE CONFIRMED:** Exact schema/fields, policy model, auth entry/session flow, nested admin edit paths, media workflow, and form transport are technical decision gates—not permission to alter the Phase 2 product scope.
+- **SUPERSEDED BY PHASE 4:** The entity, policy, session, media, and form-transport architecture is now recorded in `docs/DATABASE.md`. Exact admin edit paths and the outstanding legal/privacy, spam, media-limit, and provisioning decisions remain technical gates—not permission to alter the Phase 2 product scope.
 
 ## Phase 3A + 3B implementation baseline
 
 - **CONFIRMED:** The root layout supplies global document metadata and styles. The public route group supplies the shared public header, main landmark, and footer; `app/admin/layout.tsx` supplies a separate admin shell.
 - **CONFIRMED:** Reusable presentational components live in `app/_components`. They are Server Component compatible by default; `PublicHeader` is the only current Client Component because it owns the accessible mobile-navigation disclosure state.
 - **CONFIRMED:** This baseline contains no Supabase integration, API routes, authentication, authorization, storage, enquiry transport, or production data model. Page-specific route composition remains Phase 3C + 3D work.
+
+## Phase 3E decision-gate impact
+
+- **CONFIRMED:** Phase 4 must keep Services, Case Studies, Enquiries, administrator authorization, and optional primary media as distinct technical concerns. Services and Case Studies are separate entities; the Case Study side owns the optional single primary-Service relationship.
+- **CONFIRMED:** The future admin boundary requires both an authenticated Supabase Auth session and server-side Administrator authorization. Public routes must continue to receive only published content; Enquiries remain private.
+- **PROPOSED:** `/admin/login` is a non-navigational authentication entry. It is not a new public or admin content area.
+- **CONFIRMED:** Future media architecture targets one optional primary image per Service or Case Study through Supabase Storage, with descriptive alt text and publication-rights confirmation.
+- **TO BE CONFIRMED before dependent implementation:** retention/deletion/consent and spam requirements for persistent enquiries; exact media validation limits; final asset permissions; and any alternate authentication requirement.
+
+## Phase 4 Supabase architecture
+
+- **CONFIRMED:** Supabase PostgreSQL will expose only the separate `services`, `case_studies`, `enquiries`, and `admin_users` application entities; Supabase-managed `auth.users` remains the identity source. Dynamic content and administrative identity are not represented by the temporary public UI fixtures.
+- **CONFIRMED:** A `case_studies.service_id` foreign key is nullable and points to one Service. Public reads use published-only data; the reverse related-case-study display is resolved from this key.
+- **CONFIRMED:** RLS is enabled on every application table and relevant Storage objects. Public content reads are restricted to published rows; enquiry access is limited to administrators; a server-only controlled boundary creates enquiries after validation.
+- **PROPOSED:** Future Next.js integration uses Supabase's cookie-oriented SSR client for administrator sessions and an isolated server-only service-role client only for narrowly justified tasks such as validated public enquiry creation and short-lived public-media URLs. No privileged key reaches the browser.
+- **PROPOSED:** Primary content images live in one private `content-media` Storage bucket. Server-rendered public pages obtain only short-lived signed URLs after confirming that the associated Service or Case Study is published.
+- **TO BE CONFIRMED before implementation:** the final admin login credential/provisioning procedure, enquiry privacy and retention policy, spam defence, exact media validation limits, and whether the local team can run the Supabase CLI/Docker stack.
+
+## Phase 5 implemented foundation
+
+- **CONFIRMED IMPLEMENTED:** `app/_lib/supabase` contains typed database definitions plus server-only environment, cookie-oriented SSR client, service-role, and administrator-membership helpers. `app/_lib/content/published-content.ts` is an intentionally unused server-only published-content repository for a later dynamic-public phase.
+- **CONFIRMED IMPLEMENTED:** `supabase/config.toml` initializes the local development convention with public sign-up disabled, and `supabase/migrations/` contains four ordered foundation migrations. The current frontend has no import of these repositories and remains mock-driven.
+- **CONFIRMED IMPLEMENTED WHEN MIGRATIONS RUN:** the migrations create the separate data entities, indexes/constraints, private `content-media` bucket, RLS policies, and least-privilege grants defined by Phase 4.
+- **BLOCKED:** no local Supabase runtime can start because Docker Desktop/Podman is unavailable. No remote project was created or configured as a workaround, so live connection, migration, RLS, Auth, and Storage verification remain pending.
+- **DEFERRED:** Route protection, login UI, session-refresh proxy, CRUD, media uploads/signing use, and contact persistence belong to their approved later phases.
+
+## Phase 6 implemented authentication boundary
+
+- **CONFIRMED IMPLEMENTED:** the protected `/admin` layout and dashboard call `requireAdministrator()` at render time. The helper verifies claims with Supabase Auth, then checks the caller's own `admin_users` membership under RLS; it distinguishes unauthenticated from authenticated-but-unauthorized callers.
+- **CONFIRMED IMPLEMENTED:** `/admin/login` is deliberately outside the protected route group. It uses a Server Action for server-side email/password submission, returns generic sign-in failure feedback, and redirects only to a normalized internal `/admin` path. `/admin/access-denied` is also outside the protected group so an authenticated non-member can receive a generic safe result and sign out.
+- **CONFIRMED IMPLEMENTED:** root `proxy.ts` delegates only `/admin/:path*` requests to the Supabase session refresher. The refresher calls `getClaims()`—not `getSession()`—and forwards returned no-cache headers when it writes cookies. Proxy is a session-refresh optimization; every protected render and future mutation must continue to enforce server-side authorization and RLS.
+- **DEFERRED:** future admin pages and Server Actions must call `requireAdministrator()` close to their data/mutation boundary, rather than depending only on the shared layout. Password recovery and account provisioning are not implemented because they are not approved MVP requirements.
