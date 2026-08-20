@@ -32,6 +32,54 @@ Record material architectural, product, design, data, security, and dependency d
 - **Rationale:** The new website is an independent implementation; visible reference content can identify topics to discuss but cannot establish client requirements or implementation choices.
 - **Consequences:** Phase 1 findings are labelled observed, inferred, or to be confirmed. No architecture, Supabase schema, authentication, administration, or production-hosting decision follows from the analysis alone.
 
+## 2026-08-20 — Protected admin CMS and dynamic content are required
+
+- **Decision:** The new website requires a protected admin dashboard. Services, projects/case studies, and enquiries are dynamic admin-managed content.
+- **Rationale:** Confirmed client requirement: non-technical users must manage website content without editing source code; the site must demonstrate completed work and support enquiry review.
+- **Consequences:** Supabase-backed content and Supabase Auth evaluation are in scope for future technical design. The MVP admin areas are `/admin`, `/admin/services`, `/admin/projects`, and `/admin/enquiries`. No schema, configuration, auth code, UI, package, or integration is authorized in Phase 2A.
+
+## 2026-08-20 — Case studies are distinct from services
+
+- **Decision:** Model completed work as a separate dynamic content type from Services. Recommend “Case Studies” as the public label, subject to client preference.
+- **Rationale:** Services explain Collcat's offer; case studies/projects demonstrate prior work, challenge, approach, and outcome.
+- **Consequences:** Do not duplicate service listings in the Projects area. Exact terminology, field set, client attribution, confidentiality, and media permissions remain to be confirmed.
+
+## 2026-08-20 — Final public and admin information architecture
+
+- **Decision:** Use the confirmed public route map `/`, `/about`, `/services`, `/services/[slug]`, `/projects`, `/projects/[slug]`, and `/contact`; use the confirmed admin route map `/admin`, `/admin/services`, `/admin/projects`, and `/admin/enquiries`.
+- **Rationale:** It directly supports the Phase 2A MVP without adding unapproved content areas. Separate service and project namespaces keep the offer and proof-of-work content distinct.
+- **Consequences:** Public navigation includes Home, About, Services, Case Studies, and Contact. `/projects` may be labelled “Case Studies” publicly. Admin create/edit path details and authentication entry paths are still unselected.
+
+## 2026-08-20 — MVP service/case-study relationship
+
+- **Decision:** In MVP, a case study may optionally relate to one primary service; a service may have zero or more related case studies.
+- **Rationale:** The relationship enables relevant proof-of-work on service pages without requiring multiple-service tagging or a larger editorial workflow.
+- **Consequences:** Multi-service case-study tagging, filtering, and pagination are not required in MVP. Exact field/schema implementation remains a future technical-design decision.
+
+## 2026-08-20 — Final visual-system direction
+
+- **Decision:** Use a refined deep-plum visual system with light neutral surfaces, serif display headings, local-safe system sans-serif interface/body text, restrained elevation, and accessible mobile-first interaction rules.
+- **Rationale:** It preserves Collcat's recognisable lion/plum/serif brand direction while improving clarity, consistency, contrast, responsive behaviour, and practical implementation without a network font dependency.
+- **Consequences:** The token values and UI rules in `docs/DESIGN-SYSTEM.md` are the MVP design baseline. Official logo assets and photography rights must still be confirmed. No page wireframes, UI code, font installation, or Tailwind configuration is authorized by this decision.
+
+## 2026-08-20 — Page and UI architecture baseline
+
+- **Decision:** Define public pages through a shared public shell with route-specific content regions, and define the CMS through a separate protected admin shell. Use reusable primitives/cards/forms/media/feedback states and default future Next.js rendering to Server Components.
+- **Rationale:** The approved sitemap has repeated public and admin patterns. This keeps the MVP consistent and performant without creating a large component library or making full routes client-rendered.
+- **Consequences:** Mobile navigation, contact-form interaction, and focused admin interactions are the only expected Client Component candidates. Detail routes require not-found handling; lists require honest empty states. Exact folder layout, form transport, auth, and database implementation remain technical-design work.
+
+## 2026-08-20 — Phase 2 approved with implementation decision gates
+
+- **Decision:** Approve the Phase 2 MVP scope and enter Phase 3 only within the documented implementation boundary.
+- **Rationale:** Requirements, sitemap/IA, design system, page specification, and component architecture agree. Several technical/business decisions remain, but they are clearly bounded prerequisites rather than unresolved scope.
+- **Consequences:** `docs/PHASE-2-APPROVAL.md` is the implementation scope lock. Exact fields, authentication flow/roles, enquiry policy, media workflow, legal/privacy conditions, and approved assets must be resolved before their dependent implementation work. Future items remain excluded.
+
+## 2026-08-20 — Phase 3A/3B frontend foundation
+
+- **Decision:** Implement the shared public and admin shells plus the approved visual tokens and presentational component foundation before composing page-specific UI or adding backend behavior.
+- **Rationale:** The approved Phase 2 component architecture calls for reusable primitives, separate public/admin layouts, and a narrow client boundary for the mobile navigation disclosure.
+- **Consequences:** The foundation uses the local-safe typography and semantic colour/spacing rules from `docs/DESIGN-SYSTEM.md`; no services, case studies, enquiries, Supabase configuration, authentication, or CMS behavior has been introduced. Official logo/assets remain pending and are represented only by an accessible text fallback.
+
 ## Open decisions
 
-- TODO — To be decided during requirements/design phase: requirements, sitemap, design system, data schema, admin needs, authentication, dynamic content model, testing strategy, and production hosting.
+- TODO — To be decided during requirements/design phase: detailed field sets, admin roles/authentication flow, data schema, policy model, testing strategy, integrations, legal/privacy requirements, approved assets, and production hosting.

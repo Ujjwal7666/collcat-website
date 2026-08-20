@@ -9,22 +9,58 @@
 
 ## Proposed next phases
 
-### Phase 1 — Requirements and reference analysis (current)
+### Phase 1 — Requirements and reference analysis (completed)
 
 - Define goals, users, content, sitemap, functional requirements, constraints, and success measures.
 - Confirm approved branding inputs and delivery priorities.
 - Analyse the reference website without reusing its implementation; separate observations from inferences and client decisions.
 - Confirm the proposed sitemap, active service catalogue, content ownership, enquiry workflow, and future administration needs before technical design.
 
-### Phase 2 — Information architecture and design
+### Phase 2A — Requirements lock (completed)
 
-- Establish sitemap, user journeys, content model, design system, responsive behavior, and accessibility criteria.
-- Record approved decisions before implementation.
+- Lock the new website's lead-generation objective, public page scope, dynamic services, case studies, contact/enquiries, and protected minimal admin CMS requirements.
+- Document conceptual data/access requirements and MVP priorities without creating Supabase configuration, packages, schema, policies, auth code, or admin/public implementation.
+- Resolve remaining client decisions on content, permissions, legal/privacy, notifications, retention, and approved brand assets before technical design.
 
-### Phase 3 — Technical design
+### Phase 2B — Final sitemap and information architecture (completed)
 
-- Design any required Supabase schema, security policies, storage, authentication, server behavior, and testing approach.
-- Review hosting and operational requirements without configuring production deployment until approved.
+- Finalize public/admin sitemap, navigation, URL structure, page hierarchy, content relationships, route states, and SEO URL rules.
+- Keep the output documentation-only; do not begin visual design or implementation.
+
+### Phase 2C — Final design system (completed)
+
+- Define the final professional visual system: tokens, typography, responsive rules, element states, imagery, motion, and accessibility presentation criteria.
+- Keep the output documentation-only; do not create page layouts, wireframes, components, or implementation tokens in code.
+
+### Phase 2D — Page/wireframe specification (completed)
+
+- Specify the page-level hierarchy and wireframes using the approved sitemap and final design system before UI implementation.
+
+### Phase 2E — Component & UI architecture (completed)
+
+- Define the minimum reusable UI modules, public/admin layouts, Server/Client Component boundaries, and required loading/error/empty/access states.
+- Keep the output documentation-only; do not create components or technical implementation structures.
+
+### Phase 2F — Final Phase 2 approval (completed)
+
+- Review the locked requirements, information architecture, design system, page specification, and component/UI architecture for consistency.
+- Record the final implementation scope, remaining decision gates, and explicit exclusions in `docs/PHASE-2-APPROVAL.md`.
+
+### Phase 3A + 3B — Frontend foundation (completed)
+
+- Implemented the root/public/admin layout foundations, approved local-safe design tokens, responsive global styles, public/admin navigation shells, and the Phase 2E shared presentational UI components.
+- Kept content pages, dynamic data, Supabase, authentication, CMS actions, enquiry submission, media storage, and production hosting out of scope.
+- Used only narrowly scoped client state for the accessible public mobile-navigation disclosure; all other foundation components remain Server Component compatible.
+
+### Phase 3C + 3D — Public website UI
+
+- Compose the approved public routes from the shared foundation without changing the locked sitemap, design system, or dynamic-content boundary.
+
+### Phase 3 — Implementation
+
+- Resolve the documented decision gates as needed, then implement only the approved public routes, protected admin CMS, dynamic Services/Case Studies/Enquiries, and cross-cutting requirements.
+- Design and implement the required Supabase schema, security policies, storage, authentication, server behavior, and testing within the locked Phase 3 scope.
+- Do not configure production hosting until it is approved.
 
 ### Phase 4 — Incremental implementation
 

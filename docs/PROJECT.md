@@ -2,7 +2,7 @@
 
 ## Status
 
-**Current phase:** Phase 1 — Requirements and Reference Analysis
+**Current phase:** Phase 3A + 3B complete — Frontend foundation
 
 This repository is the independent implementation of the new Collcat website. The existing public website is reference-only for the company's branding, logo, visual identity, content direction, and general structure. Its source code, implementation, architecture, and deployment are out of scope.
 
@@ -17,6 +17,112 @@ This repository is the independent implementation of the new Collcat website. Th
 - File storage: Supabase Storage when requirements call for it.
 - Development environment: localhost.
 - Production hosting: TODO — To be decided during requirements/design phase.
+- A protected admin dashboard is required. It must enable non-technical client users to manage services and projects/case studies/success stories without source-code changes.
+- Contact enquiries are part of the required admin scope for review and management.
+
+## Phase 2A — Locked requirements
+
+### Business objective
+
+The new website is a professional, lead-generation website for a multi-disciplinary consultancy. It must communicate Collcat's approved capabilities, help visitors discover relevant services, demonstrate credibility through completed work, generate enquiries, and provide clear contact pathways.
+
+### Public website requirements
+
+| Page | Purpose and visitor goal | Major content | Primary CTA | Content status |
+| --- | --- | --- | --- | --- |
+| Home | Establish credibility and help visitors choose a next step. | Approved positioning, featured services, selected case studies, trust/company cues, contact prompt. | Explore services or make an enquiry. | Mixed: approved brand shell/static copy plus dynamic featured services/projects. |
+| About | Help visitors understand Collcat and assess fit. | Approved company story, mission/vision, and credentials if approved. | View services or contact Collcat. | Static for MVP unless company editing is approved. |
+| Services | Help visitors browse the active consultancy offer. | Service categories/cards, summaries, imagery, optional featured ordering. | View a service. | Dynamic, admin-managed. |
+| Service detail `/services/[slug]` | Help a visitor understand one service and enquire. | Approved description, related subservices/content, media, related projects where applicable. | Make an enquiry. | Dynamic, admin-managed. |
+| Projects / Case Studies | Demonstrate credibility through completed work. | Published case-study cards, summaries, related services, selected imagery. | View a case study. | Dynamic, admin-managed. |
+| Project detail `/projects/[slug]` | Explain a single completed engagement or success story. | Story, challenge, approach, outcome, approved client attribution, media, related service. | Discuss a similar need / contact Collcat. | Dynamic, admin-managed. |
+| Contact | Let a visitor initiate contact confidently. | Approved contact channels, location if approved, enquiry form, privacy notice if required. | Send enquiry. | Mixed: contact details may be admin-managed; enquiry submission is dynamic. |
+
+### Phase 2B — Final sitemap and information architecture
+
+#### Final public sitemap — CONFIRMED
+
+```text
+/
+├── /about
+├── /services
+│   └── /services/[slug]
+├── /projects                 (public label: Case Studies)
+│   └── /projects/[slug]
+└── /contact
+```
+
+The required public information hierarchy is Home → section listing → detail page for dynamic Services and Case Studies. About and Contact are top-level destinations. No other public content area is included in the MVP sitemap.
+
+#### Final admin sitemap — CONFIRMED
+
+```text
+/admin                        Dashboard
+├── /admin/services            Services
+├── /admin/projects            Projects / Case Studies
+└── /admin/enquiries           Enquiries
+```
+
+These are the required top-level admin destinations. Create/edit views are necessary to perform the confirmed CRUD scope, but their exact nested route pattern is **PROPOSED** for the later technical-design phase; they are not additional admin navigation areas. `/admin/company` and `/admin/settings` remain **TO BE CONFIRMED** and are excluded from the MVP sitemap.
+
+#### Navigation structure
+
+- **CONFIRMED:** Public navigation must provide direct access to Home, About, Services, Case Studies, and Contact.
+- **PROPOSED:** Use a flat primary navigation rather than a service dropdown. The listing page is the service discovery entry point; each service detail is reached from that page, featured content, or relevant CTA.
+- **PROPOSED:** Label `/projects` as **Case Studies** in public navigation while retaining the confirmed `/projects` URL namespace. This preserves a concise URL and makes the content's completed-work purpose clear.
+- **PROPOSED:** Give Contact visual emphasis as the global conversion route. Footer navigation should repeat the same required public destinations and approved contact/legal links only.
+- **CONFIRMED:** Admin navigation is separate from public navigation and is visible only to authorized administrators.
+
+#### URL and slug rules
+
+- **CONFIRMED:** Static public URLs are `/`, `/about`, `/services`, `/projects`, and `/contact`. Dynamic service URLs use `/services/[slug]`; dynamic case-study URLs use `/projects/[slug]`.
+- **PROPOSED:** Slugs are human-readable, lowercase, hyphen-separated, unique within their content type, and derived from approved editorial titles. A service and a case study may use the same slug because their namespaces differ.
+- **PROPOSED:** Reserved static segments must not be used as dynamic slugs. Published content receives page-specific metadata; unpublished content has no public detail page.
+- **CONFIRMED:** Admin URLs are not public-content URLs and must not be indexed.
+
+#### Page hierarchy and content state
+
+| Page | Hierarchy role | Content classification | Required state |
+| --- | --- | --- | --- |
+| Home | Root / discovery | Mixed static shell plus selected dynamic content | Show only published featured items; use an intentional empty fallback if no featured items exist. |
+| About | Top-level trust page | STATIC in MVP | Approved company content; no admin area unless separately confirmed. |
+| Services | Dynamic-content listing | DYNAMIC / ADMIN-MANAGED | Show published services; provide an empty state if none are published. |
+| Service detail | Service child | DYNAMIC / ADMIN-MANAGED | Render only a published matching service; unknown/unpublished slug resolves to public not-found. |
+| Case Studies | Dynamic-content listing | DYNAMIC / ADMIN-MANAGED | Show published case studies; provide an honest empty state if none are published. |
+| Case-study detail | Case-study child | DYNAMIC / ADMIN-MANAGED | Render only a published matching case study; unknown/unpublished slug resolves to public not-found. |
+| Contact | Top-level conversion page | Mixed static contact details plus DYNAMIC enquiry submission | Provide validation, submission success/error feedback, and a clear completion state. |
+| Admin sections | Protected management | DYNAMIC / ADMIN-MANAGED | Unauthorized access is denied; empty lists explain that no records exist and retain the relevant creation path. |
+
+#### Content relationships and flows
+
+- **PROPOSED — Services → Case Studies:** A service may have zero or more related case studies. A case study may optionally name one primary related service in MVP. Do not introduce multiple-service tagging in MVP unless later confirmed.
+- **CONFIRMED — public visibility:** Only published services and case studies appear in public listings, feature areas, and detail routes. Draft/unpublished content remains admin-only.
+- **CONFIRMED — Admin → public content:** Authorized administrators manage the source content in Services and Projects/Case Studies; publishing controls whether that content is visible on public routes.
+- **CONFIRMED — Contact → enquiry:** A visitor reaches Contact through direct navigation or a CTA, submits a validated enquiry, receives a completion/success-or-error state, and authorized administrators review the resulting enquiry in `/admin/enquiries`.
+- **TO BE CONFIRMED:** Enquiry notification delivery, recipients, retention/deletion, and the exact submission confirmation wording.
+
+#### Required absence, empty, and error structures
+
+- **CONFIRMED:** A public not-found response is required for unknown or unpublished service and case-study slugs.
+- **CONFIRMED:** Services and Case Studies listings require an empty state when there are no published records; the state must not imply nonexistent work or services.
+- **CONFIRMED:** Admin Services, Projects, and Enquiries require an empty-list state and actionable validation/error feedback.
+- **PROPOSED:** Administrative detail records that are missing or no longer accessible should show a clear unavailable state rather than expose data or fail silently.
+- **TO BE CONFIRMED:** Whether legal pages become public routes; they are excluded until their content is approved.
+
+#### SEO information-architecture considerations
+
+- **CONFIRMED:** Public services and case studies need stable, readable, unique URLs and page-specific metadata.
+- **CONFIRMED:** Published content is crawlable; admin routes, drafts, unpublished records, and enquiry data are not indexable.
+- **PROPOSED:** Use canonical URLs based on the final public paths and maintain a route-level not-found response for absent content. Redirect policy for changed published slugs is **FUTURE** until editorial migration requirements are known.
+
+### Client confirmation items
+
+- Choose public terminology: **recommended MVP label: “Case Studies”**, with “Projects” acceptable if the client prefers simpler language. The content must represent completed work or success stories, not duplicate services.
+- Confirm the active services, subservices, approved claims, final copy, service order, and which services are featured.
+- Confirm case-study availability, client-name permissions, result/metric evidence, confidentiality rules, and media rights.
+- Confirm company content editing needs, legal pages, contact details, social links, enquiry recipients, notifications, retention, consent wording, and spam-protection requirements.
+- Confirm admin users/roles, whether there is one administrator or multiple content editors, and the required mobile-admin expectation.
+- TODO — To be decided during requirements/design phase: approved logo/media asset source and rights, analytics, localization, hosting, and future expansion needs.
 
 ## Reference-analysis status
 
@@ -100,8 +206,7 @@ The following routes were visibly reachable from the reference navigation or its
 
 ### Admin pages
 
-- **TODO — To be decided during requirements/design phase:** No public evidence establishes an admin dashboard requirement.
-- If approved, a minimal protected content-management area may be needed for services, service detail content/media, contact details, and enquiries. Its routes, roles, and scope must be decided before architecture or database work.
+The Phase 1 proposed sitemap has been superseded by the Phase 2A confirmed protected admin areas above. Administration is a confirmed requirement; its exact roles and optional company/settings modules remain to be confirmed.
 
 ## Client questions / to confirm
 
@@ -109,8 +214,8 @@ The following routes were visibly reachable from the reference navigation or its
 2. What is the approved primary positioning: finance, technology, integrated consultancy, or another focus?
 3. Are the displayed contact details, office location, and social profiles current and approved for publication?
 4. Is “Projects” intended to be a service listing, a case-study portfolio, or both? Are there approved project/case-study assets and permissions?
-5. Which content should the client edit after launch, and who will manage it?
-6. Is an admin dashboard required, or is a developer-managed/static initial launch sufficient?
+5. Which content beyond services, case studies, and enquiries should the client edit after launch, and who will manage it?
+6. How many admin users/roles are required, and who is authorised to publish content?
 7. Should enquiries be stored, emailed, both, or neither? Who receives notifications and what consent/retention rules apply?
 8. Are customer authentication, payments, online sales, appointment booking, or client portals required now or later?
 9. Are there legal, regulatory, professional-disclaimer, privacy, terms, cookie, SEO, accessibility, language, or analytics requirements?
@@ -121,7 +226,7 @@ The following routes were visibly reachable from the reference navigation or its
 
 - TODO — To be decided during requirements/design phase: business goals, audiences, content, sitemap, and page requirements.
 - TODO — To be decided during requirements/design phase: brand assets and final visual design system.
-- TODO — To be decided during requirements/design phase: dynamic content, roles, administration, authentication, and integrations.
+- TODO — To be decided during requirements/design phase: exact administrator roles, authorization rules, authentication flow, notifications, and integrations.
 - TODO — To be decided during requirements/design phase: analytics, legal, SEO, performance, and hosting requirements.
 
 ## Source of truth
@@ -133,3 +238,6 @@ The following routes were visibly reachable from the reference navigation or its
 - `docs/FEATURES.md`: approved feature scope.
 - `docs/DEVELOPMENT-PLAN.md`: phased delivery plan.
 - `docs/DECISIONS.md`: decision log.
+- `docs/PAGE-SPECIFICATION.md`: Phase 2D page hierarchy and cross-page state specification.
+- `docs/COMPONENT-UI-ARCHITECTURE.md`: Phase 2E reusable UI and rendering-boundary specification.
+- `docs/PHASE-2-APPROVAL.md`: Phase 2 final review, decision classification, blockers, and Phase 3 scope boundary.
