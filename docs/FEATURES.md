@@ -197,3 +197,10 @@ This is a feature-level decision record; the conceptual fields and Phase 4 techn
 - **CONFIRMED IMPLEMENTED:** Administrators can use `/admin/login` to sign in, receive an internal-only return path, access the protected `/admin` foundation route after membership verification, and sign out.
 - **CONFIRMED IMPLEMENTED:** an authenticated account that is not an administrator sees the generic access-denied result and can sign out to use a different account.
 - **DEFERRED:** the dashboard remains an access-confirmation placeholder; Services, Case Studies, and Enquiries management are still Phase 7 CMS work.
+
+## Phase 7 CMS feature status
+
+- **CONFIRMED IMPLEMENTED:** Services and Case Studies each have protected list, empty, create, edit, validation, error, publication-state, ordering, and featured-selection experiences. Case Studies retain one optional primary Service relationship.
+- **CONFIRMED IMPLEMENTED:** Enquiries have protected list, empty, unavailable, inspection, and status-update experiences only. The UI states plainly that public collection remains disabled pending privacy and spam approval.
+- **TO BE CONFIRMED:** archive versus hard-delete policy before any destructive control is added; media validation and rights before primary-image controls are added.
+- **DEFERRED:** CMS media upload, galleries, public dynamic rendering, enquiry intake, notifications, CRM features, and all advanced roles.

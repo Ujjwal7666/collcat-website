@@ -116,6 +116,12 @@ Record material architectural, product, design, data, security, and dependency d
 - **Rationale:** This implements the approved MVP without public registration, metadata-based roles, a second authentication system, or unapproved RBAC complexity.
 - **Consequences:** `/admin/login` signs in through a Server Action; `/admin` verifies Auth claims and membership; unverified callers go to login and signed-in non-members receive a generic access-denied route. A narrow Next.js 16 Proxy refreshes `/admin` sessions but does not replace server-side checks or RLS. Password recovery and account provisioning remain deferred. Live verification remains blocked without a Supabase environment.
 
+## 2026-08-20 — Phase 7 minimal Administrator CMS
+
+- **Decision:** Implement the approved Service, Case Study, and Enquiry administration interfaces through server-authorized Supabase data boundaries while leaving public mock content in place.
+- **Rationale:** This supplies the required non-technical content-management workflow without prematurely enabling public dynamic data, media, destructive actions, or legally gated enquiry intake.
+- **Consequences:** The CMS supports only approved fields and actions. Services and Case Studies remain separate; Case Studies may select one optional Service. Enquiries are private and status-only. Every query/mutation rechecks administrator access and relies on RLS after migration. Delete/archive, media, public enquiry creation, CRM behavior, and live database verification remain deferred or blocked.
+
 ## Open decisions
 
 - TODO — To be decided during requirements/design phase: exact validation/slug/archive details, administrator provisioning/recovery, spam control, privacy/consent/retention/deletion requirements, approved final content/assets and rights, testing strategy, integrations, and production hosting.

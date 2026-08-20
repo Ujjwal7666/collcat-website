@@ -2,7 +2,7 @@
 
 ## Status
 
-**Current phase:** Phase 6 complete — Authentication and security
+**Current phase:** Phase 7 complete — Admin CMS
 
 This repository is the independent implementation of the new Collcat website. The existing public website is reference-only for the company's branding, logo, visual identity, content direction, and general structure. Its source code, implementation, architecture, and deployment are out of scope.
 
@@ -248,6 +248,13 @@ The Phase 1 proposed sitemap has been superseded by the Phase 2A confirmed prote
 - **CONFIRMED IMPLEMENTED:** unauthenticated requests are redirected to login with a validated internal `/admin` return path. Authenticated users without an `admin_users` row receive `/admin/access-denied` and no protected content.
 - **CONFIRMED IMPLEMENTED:** a Next.js 16 `proxy.ts` refreshes cookie sessions only for `/admin` paths. Authorization remains server-side and is never delegated solely to Proxy.
 - **DEFERRED:** password recovery, administrator provisioning UI, CMS workflows, and public dynamic data. Live Auth/RLS verification remains blocked until a local stack or approved development project/credentials is available.
+
+## Phase 7 Admin CMS status
+
+- **CONFIRMED IMPLEMENTED:** protected administrator routes now include Services listing/create/edit, Case Studies listing/create/edit, and private Enquiries listing/inspection/status updates. Services and Case Studies remain separate types; `/projects` remains the public Case Studies namespace.
+- **CONFIRMED IMPLEMENTED:** CMS mutations validate on the server and independently call `requireAdministrator()` before using the session/RLS client. Draft/published state, listing order, Home-featured selection, optional Case Study → Service relationship, and approved SEO/story fields are supported.
+- **DEFERRED:** delete/archive controls, primary-image/media controls, enquiry creation, notifications, and public dynamic content replacement. The unresolved archive/delete policy and enquiry privacy/spam gates remain unchanged.
+- **BLOCKED:** no local or approved remote Supabase environment is configured, so live CMS/Auth/RLS validation has not occurred.
 
 ## Source of truth
 

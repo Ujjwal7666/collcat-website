@@ -344,3 +344,11 @@ This architecture records the approved technical design only. It does **not** cr
 - **CONFIRMED IMPLEMENTED:** `proxy.ts` runs only for `/admin` paths and refreshes cookie-based Auth sessions with `getClaims()`. Responses that receive refreshed Auth cookies preserve Supabase-provided cache-prevention headers.
 - **TO BE CONFIRMED / BLOCKED:** no `.env.local`, local Supabase runtime, or approved remote development project exists. Therefore actual sign-in, membership, sign-out, migration, RLS, and Storage behavior cannot be live-tested yet.
 - **DEFERRED:** password recovery, password-reset email configuration, account provisioning/recovery UI, multi-factor authentication, multiple roles, and all CMS/content/enquiry capabilities.
+
+## Phase 7 — CMS data-access implementation
+
+- **CONFIRMED IMPLEMENTED:** administrator-only server actions create/update Services and Case Studies with the migration-defined fields used by the MVP CMS: required editorial content, slug, draft/published state, listing order, featured selection, optional SEO overrides, and Case Study's optional single `service_id`.
+- **CONFIRMED IMPLEMENTED:** enquiry actions can update only the approved status and closure timestamp. They do not create enquiries, add notes/assignments, or expose data to public users.
+- **CONFIRMED IMPLEMENTED:** all CMS reads/mutations use the session/RLS client after `requireAdministrator()`; the service-role client remains unused by CMS work. Database constraints and RLS remain the final enforcement layer once migrations are applied.
+- **DEFERRED:** primary-image path/alt-text fields are intentionally absent from CMS forms until the approved media workflow. Deletion is intentionally absent until the archive-versus-hard-delete policy is decided. Privacy/consent/retention/deletion and spam decisions still block public persistent enquiry submission.
+- **BLOCKED:** no database connection is configured, so the migration-defined constraints, indexes, RLS policies, Storage policy, and actual CRUD behavior have not been exercised against Supabase.

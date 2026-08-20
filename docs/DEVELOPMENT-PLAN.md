@@ -80,6 +80,12 @@
 - Kept the public website and temporary fixtures intact. No CMS page, CRUD, dynamic public query, media upload, persistent enquiry, password recovery, public signup, or additional role was added.
 - Build and lint validate the code boundary. Docker/Podman and Supabase credentials remain unavailable, so live Auth/session/RLS testing must occur before Phase 7 uses protected data.
 
+### Phase 7 — Admin CMS (completed with live-validation blocker)
+
+- Implemented protected, server-authorized CMS routes for Services, Case Studies, and private Enquiries, including list/create/edit or inspect/status operations, forms, validation, empty/loading/error states, ordering, feature flags, publication controls, and optional Case Study → Service selection.
+- Kept public fixtures intact and excluded media workflow, delete/archive controls, public enquiry intake, notifications, CRM features, and dynamic-public integration.
+- Build and lint validate the CMS boundary. A local Supabase stack or approved development project is still required to apply migrations and verify live CRUD, RLS, and administrator membership before any production-like use.
+
 ### Phase 3 — Implementation
 
 - Resolve the documented decision gates as needed, then implement only the approved public routes, protected admin CMS, dynamic Services/Case Studies/Enquiries, and cross-cutting requirements.
