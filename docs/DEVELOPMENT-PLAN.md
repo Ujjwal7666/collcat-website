@@ -52,9 +52,15 @@
 - Kept content pages, dynamic data, Supabase, authentication, CMS actions, enquiry submission, media storage, and production hosting out of scope.
 - Used only narrowly scoped client state for the accessible public mobile-navigation disclosure; all other foundation components remain Server Component compatible.
 
-### Phase 3C + 3D — Public website UI
+### Phase 3C + 3D — Public website UI (completed)
 
-- Compose the approved public routes from the shared foundation without changing the locked sitemap, design system, or dynamic-content boundary.
+- Composed the approved public routes from the shared foundation without changing the locked sitemap, design system, or dynamic-content boundary.
+- Added a small, explicitly temporary UI-only mock-content module for Services and Case Studies; it is not a proposed data schema and has no Supabase connection.
+- Added browser-local enquiry validation and a non-persistent submission preview. No enquiry is sent, stored, or notified in this phase.
+
+### Phase 3 — Backend decision gates / Supabase foundation
+
+- Resolve the locked Service/Case Study field, authentication/session/role, enquiry privacy/retention/status, and media storage/rights decisions before any dependent Supabase, admin, or enquiry-delivery implementation.
 
 ### Phase 3 — Implementation
 

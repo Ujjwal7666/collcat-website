@@ -80,6 +80,18 @@ Record material architectural, product, design, data, security, and dependency d
 - **Rationale:** The approved Phase 2 component architecture calls for reusable primitives, separate public/admin layouts, and a narrow client boundary for the mobile navigation disclosure.
 - **Consequences:** The foundation uses the local-safe typography and semantic colour/spacing rules from `docs/DESIGN-SYSTEM.md`; no services, case studies, enquiries, Supabase configuration, authentication, or CMS behavior has been introduced. Official logo/assets remain pending and are represented only by an accessible text fallback.
 
+## 2026-08-20 — Phase 3C/3D public UI preview content
+
+- **Decision:** Compose the approved public routes with a small, separated module of clearly fictionalised mock Services and Case Studies, plus a browser-only enquiry-form preview.
+- **Rationale:** The public experience needs representative content to validate hierarchy, cards, detail relationships, navigation, and form states before the backend decision gates are resolved.
+- **Consequences:** Mock content is not a schema or approved business content. The form validates locally and explicitly states that it does not send or store data. Supabase, CMS behavior, email, storage, authentication, and privacy persistence remain unimplemented.
+
+## 2026-08-20 — Official public-header logo asset
+
+- **Decision:** Use the supplied `Collcat-logo.png` as the public-header brand link without modification.
+- **Rationale:** The client supplied this as the official Collcat logo and requested that it replace the temporary text fallback.
+- **Consequences:** An unchanged project copy is stored at `public/brand/collcat-logo.png`. The public header renders it with intrinsic `363 × 363` dimensions, responsive 48px display sizing, and `Collcat logo` alternative text. No other asset, page, backend, or navigation architecture has changed.
+
 ## Open decisions
 
 - TODO — To be decided during requirements/design phase: detailed field sets, admin roles/authentication flow, data schema, policy model, testing strategy, integrations, legal/privacy requirements, approved assets, and production hosting.

@@ -9,7 +9,8 @@ This is the final visual-system specification for the approved Phase 2A/2B MVP. 
 - **CONFIRMED:** Deep-plum identity; serif display headings; sans-serif body copy; white/light neutral public surfaces; responsive, accessible, and professional visual direction.
 - **CONFIRMED:** The concrete token values and interaction rules in this document are the implementation baseline for the MVP.
 - **PROPOSED:** “Case Studies” is the preferred public label for the `/projects` content area, consistent with Phase 2B.
-- **TO BE CONFIRMED:** Official logo source files and usage rules, approved image assets/rights, legal footer content, social destinations, and any required visual brand collateral.
+- **CONFIRMED:** The official header logo is stored unchanged at `public/brand/collcat-logo.png` and is rendered as the accessible Collcat logo link in the public header.
+- **TO BE CONFIRMED:** Any additional logo usage rules, approved image assets/rights, legal footer content, social destinations, and required visual brand collateral.
 - **FUTURE:** Dark mode, a custom commissioned typeface, advanced data visualisation, and extra component variants are out of MVP scope.
 
 ## Brand character

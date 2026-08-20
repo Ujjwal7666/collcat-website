@@ -2,7 +2,7 @@
 
 ## Status
 
-**Current phase:** Phase 3A + 3B complete — Frontend foundation
+**Current phase:** Phase 3C + 3D complete — Public website UI
 
 This repository is the independent implementation of the new Collcat website. The existing public website is reference-only for the company's branding, logo, visual identity, content direction, and general structure. Its source code, implementation, architecture, and deployment are out of scope.
 

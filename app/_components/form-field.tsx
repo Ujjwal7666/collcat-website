@@ -23,7 +23,7 @@ export function FormField({
     <div className={`space-y-2 ${className}`}>
       <label htmlFor={id} className="block text-sm font-semibold text-primary">
         {label}
-        {required ? <span className="ml-1 text-error">(required)</span> : null}
+        {required ? <span className="ml-1 text-error"> (required)</span> : null}
       </label>
       {children}
       {error ? (

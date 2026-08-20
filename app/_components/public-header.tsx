@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -21,20 +22,34 @@ export function PublicHeader() {
     href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="border-b bg-surface">
+    <header className="relative z-30 border-b bg-surface">
       <a
         href="#main-content"
         className="sr-only absolute left-4 top-4 z-50 rounded-md bg-brand-900 px-4 py-3 text-sm font-semibold text-inverse shadow-raised focus:not-sr-only"
       >
         Skip to content
       </a>
-      <Container className="flex min-h-20 items-center justify-between gap-4">
-        <Link href="/" className="font-serif text-3xl font-bold tracking-[-0.02em] text-brand-900" onClick={() => setIsOpen(false)}>
-          Collcat
+      <Container className="relative flex min-h-20 items-center justify-between gap-4">
+        <Link
+          href="/"
+          className="inline-flex min-h-11 min-w-0 shrink-0 items-center gap-2"
+          onClick={() => setIsOpen(false)}
+        >
+          <span aria-hidden="true" className="font-serif text-3xl font-bold tracking-[-0.02em] text-brand-900">
+            Collcat
+          </span>
+          <Image
+            src="/brand/collcat-logo.png"
+            alt="Collcat logo"
+            width={363}
+            height={363}
+            sizes="48px"
+            className="h-11 w-11 object-contain tablet:h-12 tablet:w-12"
+          />
         </Link>
         <button
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-border text-sm font-semibold text-brand-900 desktop:hidden"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-border bg-surface px-3 text-sm font-semibold text-brand-900 desktop:hidden"
           aria-expanded={isOpen}
           aria-controls="public-navigation"
           onClick={() => setIsOpen((open) => !open)}
@@ -45,7 +60,7 @@ export function PublicHeader() {
         <nav
           id="public-navigation"
           aria-label="Primary navigation"
-          className={`${isOpen ? "absolute inset-x-0 top-20 border-b bg-surface shadow-raised" : "hidden"} desktop:static desktop:block desktop:border-0 desktop:shadow-none`}
+          className={`${isOpen ? "absolute inset-x-0 top-full z-40 rounded-b-lg border border-t-0 bg-surface shadow-raised" : "hidden"} desktop:static desktop:z-auto desktop:block desktop:rounded-none desktop:border-0 desktop:shadow-none`}
         >
           <ul className="mx-auto flex max-w-[1200px] flex-col px-5 py-4 desktop:flex-row desktop:items-center desktop:gap-1 desktop:px-0 desktop:py-0">
             {navigation.map((item) => {
