@@ -4,6 +4,8 @@
 
 **Current phase:** Phase 7 complete — Admin CMS
 
+**Backend activation:** In progress. Local Supabase, migrations, RLS, Auth, Storage, Next.js connectivity, and ephemeral Administrator CMS operations were verified on 2026-08-23. Permanent development Administrator provisioning and final login/session verification remain; Phase 8 has not started.
+
 This repository is the independent implementation of the new Collcat website. The existing public website is reference-only for the company's branding, logo, visual identity, content direction, and general structure. Its source code, implementation, architecture, and deployment are out of scope.
 
 ## Confirmed decisions

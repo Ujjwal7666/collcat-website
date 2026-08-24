@@ -325,6 +325,7 @@ This architecture records the approved technical design only. It does **not** cr
 | 2 | `20260820000200_content.sql` | `services` and `case_studies`, optional Case Study Service foreign key, constraints, indexes, and timestamp triggers. |
 | 3 | `20260820000300_enquiries.sql` | Private `enquiries`, approved status values, integrity checks, index, and timestamp trigger. |
 | 4 | `20260820000400_security_and_storage.sql` | RLS, explicit table grants, published-content policies, private-enquiry policies, private `content-media` bucket, and administrator-only Storage policy. |
+| 5 | `20260823000100_allow_anon_admin_helper_for_public_rls.sql` | Allows anonymous public-read policies to evaluate the private Administrator helper without exposing membership data. |
 
 - **CONFIRMED IMPLEMENTED IN MIGRATIONS:** direct anonymous access is limited to published Services and Case Studies; there is no anonymous Enquiry policy. Authenticated non-administrators can only read their own administrator-membership row and published content.
 - **CONFIRMED IMPLEMENTED IN APPLICATION BOUNDARIES:** the service-role client is server-only and reserved for later validated enquiry insertion and verified signed-media URLs. Ordinary content mutations are intended to use the cookie session and RLS, not the service role.
@@ -352,3 +353,12 @@ This architecture records the approved technical design only. It does **not** cr
 - **CONFIRMED IMPLEMENTED:** all CMS reads/mutations use the session/RLS client after `requireAdministrator()`; the service-role client remains unused by CMS work. Database constraints and RLS remain the final enforcement layer once migrations are applied.
 - **DEFERRED:** primary-image path/alt-text fields are intentionally absent from CMS forms until the approved media workflow. Deletion is intentionally absent until the archive-versus-hard-delete policy is decided. Privacy/consent/retention/deletion and spam decisions still block public persistent enquiry submission.
 - **BLOCKED:** no database connection is configured, so the migration-defined constraints, indexes, RLS policies, Storage policy, and actual CRUD behavior have not been exercised against Supabase.
+
+## 2026-08-23 — Local backend activation verification
+
+- **CONFIRMED LIVE:** Docker Desktop and the project-scoped Supabase CLI run the local PostgreSQL, Auth, REST, Storage, Studio, Realtime, and required supporting services. Optional local analytics is disabled because its log collector is incompatible with the available Docker log endpoint and is not used by the application. All five migrations replay successfully from a clean reset and database lint reports no schema errors.
+- **CONFIRMED LIVE:** `services`, `case_studies`, `enquiries`, and `admin_users` exist with the approved constraints, indexes, triggers, foreign keys, RLS policies, and private helper. The `content-media` bucket exists and is private.
+- **CONFIRMED LIVE:** anonymous callers read published Services and Case Studies only. Draft content is filtered; Enquiries and Administrator membership are not readable; content writes fail. Authenticated non-members cannot read draft/admin/enquiry data or perform protected writes.
+- **CONFIRMED LIVE:** an ephemeral provisioned Administrator exercised Service and Case Study create/edit/publish/order/feature/relationship operations, Enquiry read/status transitions, constraint validation, and private Storage access under RLS. The account was deleted after verification.
+- **CONFIRMED LIVE:** public signup is rejected while provisioned email/password identities can sign in. A permanent development Administrator still requires a trusted operator to create an Auth identity and add its UUID to `admin_users`; no password is stored in code, migrations, documentation, or Git.
+- **CONFIRMED LIVE:** `.env.local` contains only CLI-issued local values and is ignored by Git. The service-role key remains server-only. Public routes remain intentionally mock-driven.

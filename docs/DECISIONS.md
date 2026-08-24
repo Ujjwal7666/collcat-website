@@ -122,6 +122,12 @@ Record material architectural, product, design, data, security, and dependency d
 - **Rationale:** This supplies the required non-technical content-management workflow without prematurely enabling public dynamic data, media, destructive actions, or legally gated enquiry intake.
 - **Consequences:** The CMS supports only approved fields and actions. Services and Case Studies remain separate; Case Studies may select one optional Service. Enquiries are private and status-only. Every query/mutation rechecks administrator access and relies on RLS after migration. Delete/archive, media, public enquiry creation, CRM behavior, and live database verification remain deferred or blocked.
 
+## 2026-08-23 — Local backend activation corrections
+
+- **Decision:** Keep the existing Supabase architecture and add one forward-only migration granting `anon` permission to invoke the existing `private.is_admin()` helper used by public read policies. Keep global Auth signup disabled while enabling the email provider for already-provisioned users. Disable the unconfigured seed step instead of creating fixture seed data.
+- **Rationale:** Live anonymous REST requests showed that published-content policies failed before row filtering because `anon` could not execute their helper. Live Auth testing also showed that disabling `auth.email.enable_signup` disabled email/password login as well as email registration. The project has no approved seed content.
+- **Consequences:** Published rows are readable anonymously while drafts remain filtered; the helper still returns false for callers without an Auth identity and exposes no membership rows. Existing email/password Administrators can sign in, but public registration remains rejected by global `auth.enable_signup = false`. Clean resets apply five ordered migrations without a missing-seed warning. Optional local analytics is disabled because its Vector collector cannot reach Docker Desktop's log API and is not an application dependency.
+
 ## Open decisions
 
 - TODO — To be decided during requirements/design phase: exact validation/slug/archive details, administrator provisioning/recovery, spam control, privacy/consent/retention/deletion requirements, approved final content/assets and rights, testing strategy, integrations, and production hosting.

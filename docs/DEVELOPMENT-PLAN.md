@@ -86,6 +86,11 @@
 - Kept public fixtures intact and excluded media workflow, delete/archive controls, public enquiry intake, notifications, CRM features, and dynamic-public integration.
 - Build and lint validate the CMS boundary. A local Supabase stack or approved development project is still required to apply migrations and verify live CRUD, RLS, and administrator membership before any production-like use.
 
+### Backend activation verification (in progress — 2026-08-23)
+
+- Activated the checked-in local Supabase stack, replayed the ordered migrations, corrected two configuration/RLS issues found only through live testing, and verified schema, Auth, RLS, Storage, Next.js connectivity, and Administrator CMS data operations.
+- Permanent development Administrator provisioning and its final browser login/session check remain before this verification step can be marked complete and Phase 8 readiness can be confirmed.
+
 ### Phase 3 — Implementation
 
 - Resolve the documented decision gates as needed, then implement only the approved public routes, protected admin CMS, dynamic Services/Case Studies/Enquiries, and cross-cutting requirements.

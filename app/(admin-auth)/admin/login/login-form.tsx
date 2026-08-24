@@ -6,7 +6,9 @@ import { Button } from "@/app/_components/button";
 import { FeedbackMessage } from "@/app/_components/feedback-message";
 import { FormField } from "@/app/_components/form-field";
 import { Input } from "@/app/_components/form-controls";
-import { initialLoginFormState, signInAdministrator } from "@/app/(admin-auth)/admin/login/actions";
+import { signInAdministrator, type LoginFormState } from "@/app/(admin-auth)/admin/login/actions";
+
+const initialLoginFormState: LoginFormState = {};
 
 type LoginFormProps = {
   returnPath: string;

@@ -11,8 +11,6 @@ export type LoginFormState = {
   passwordError?: string;
 };
 
-export const initialLoginFormState: LoginFormState = {};
-
 function formValue(formData: FormData, name: string) {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";

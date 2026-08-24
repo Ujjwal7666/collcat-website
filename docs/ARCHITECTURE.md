@@ -107,3 +107,10 @@ The application uses the Next.js App Router at the repository root. The present 
 - **CONFIRMED IMPLEMENTED:** Services and Case Studies use separate forms and mutation actions. The Case Study form can optionally choose one existing Service; Enquiries expose only private inspection and the approved `New` / `In review` / `Closed` update.
 - **CONFIRMED IMPLEMENTED:** a shared protected loading state, error state, explicit empty states, generic data-unavailable messages, keyboard-labelled forms, and visible native/design-system focus styles support the administrator experience.
 - **DEFERRED:** no delete action is exposed because archive-versus-hard-delete remains unresolved. No media/UI Storage call, public content query replacement, persistent public enquiry route, or service-role CMS mutation exists.
+
+## Local backend activation — 2026-08-23
+
+- **CONFIRMED LIVE:** the existing local Supabase architecture is active. Clean migration replay, schema lint, REST/RLS boundary tests, Auth tests, private Storage tests, and Administrator CMS data operations succeeded.
+- **CORRECTED:** a fifth forward migration grants `anon` only the helper execution required by the existing published-content policies. This fixes public published reads without exposing drafts, memberships, Enquiries, or private Storage.
+- **CORRECTED:** global signup remains disabled while the email provider is enabled for trusted pre-provisioned identities. The absent, unapproved seed step is disabled.
+- **PENDING MANUAL INPUT:** create the permanent local development Auth identity with a user-chosen password, then add its UUID to `admin_users`. Phase 8 must not begin until this final provisioning/login check is complete.
