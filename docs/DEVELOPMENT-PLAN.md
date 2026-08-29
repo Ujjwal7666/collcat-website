@@ -103,6 +103,11 @@
 - **COMPLETED 2026-08-29:** implemented the client-confirmed Service structure with repeatable ordered Approach/Offering children, optional Client Commitment/Quality Assurance, protected CMS controls, scoped published Service listing/Home/detail integration, removable local sample data, and live migration/RLS/render validation.
 - Kept Case Studies, enquiries, separate media-phase work, the broader Dynamic Public Website phase, SEO phase, deployment, and unrelated refactoring out of scope. Phase 8 was not started.
 
+### Pre-Phase-8 requirement addition — final Contact form and Clients
+
+- **COMPLETED 2026-08-29:** migrated the exact approved Contact fields, enabled validated private enquiry insertion and updated admin review; added the minimal Clients schema/RLS, protected CRUD and private-logo lifecycle, and published ordered logo-only Home section.
+- Live validation covered enquiry constraints/access, Client administrator and non-administrator behavior, logo upload/change/remove/delete, signed public rendering, order, unpublished filtering, empty state, database lint, TypeScript, lint, and build. Phase 8 was not started.
+
 ### Phase 3 — Implementation
 
 - Resolve the documented decision gates as needed, then implement only the approved public routes, protected admin CMS, dynamic Services/Case Studies/Enquiries, and cross-cutting requirements.

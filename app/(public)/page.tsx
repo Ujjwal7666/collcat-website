@@ -1,5 +1,6 @@
 import { mockCaseStudies } from "@/app/(public)/_lib/mock-content";
 import { Button } from "@/app/_components/button";
+import { ClientLogoGrid } from "@/app/_components/client-logo-grid";
 import { CTASection } from "@/app/_components/cta-section";
 import { Hero } from "@/app/_components/hero";
 import { PreviewVisual } from "@/app/_components/preview-visual";
@@ -9,15 +10,14 @@ import { SectionHeading } from "@/app/_components/section-heading";
 import { ServiceGrid } from "@/app/_components/service-grid";
 import { TextLink } from "@/app/_components/text-link";
 import { TeamGrid } from "@/app/_components/team-grid";
-import { getPublishedServices, getPublishedTeamMembers } from "@/app/_lib/content/published-content";
+import { getPublishedClients, getPublishedServices, getPublishedTeamMembers } from "@/app/_lib/content/published-content";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const services = await getPublishedServices();
+  const [services, teamMembers, clients] = await Promise.all([getPublishedServices(), getPublishedTeamMembers(), getPublishedClients()]);
   const featuredServices = services.filter((service) => service.is_featured);
   const featuredCaseStudies = mockCaseStudies.filter((caseStudy) => caseStudy.featured);
-  const teamMembers = await getPublishedTeamMembers();
 
   return (
     <>
@@ -91,6 +91,11 @@ export default async function HomePage() {
       </Section>
 
       <Section>
+        <SectionHeading eyebrow="Our Clients" title="Trusted by organisations navigating important work." description="A selection of approved client organisations." />
+        <div className="mt-10"><ClientLogoGrid clients={clients} /></div>
+      </Section>
+
+      <Section tone="subtle">
         <div className="flex flex-col justify-between gap-6 tablet:flex-row tablet:items-end">
           <SectionHeading eyebrow="Team / Partners" title="Meet the people behind Collcat." description="Published profiles are managed by Collcat and shown in their approved order." />
           <TextLink href="/team" className="shrink-0">View the full team</TextLink>
@@ -98,16 +103,16 @@ export default async function HomePage() {
         <div className="mt-10"><TeamGrid members={teamMembers} /></div>
       </Section>
 
-      <CTASection title="Ready to discuss a priority?" description="Use the enquiry preview to see the intended conversion journey. Delivery, storage, and privacy handling will be enabled only after their backend decisions are approved." actionLabel="Contact Collcat" actionHref="/contact" />
+      <CTASection title="Ready to discuss a priority?" description="Share your question through the Contact Us form for private review by Collcat." actionLabel="Contact Collcat" actionHref="/contact" />
 
       <Section>
         <div className="rounded-xl border border-border bg-surface p-6 tablet:flex tablet:items-center tablet:justify-between tablet:gap-8 tablet:p-8">
           <div>
             <p className="text-sm font-semibold tracking-[0.06em] text-brand-700 uppercase">Contact prompt</p>
             <h2 className="mt-3 font-serif text-3xl font-bold tracking-[-0.02em] text-primary">Find the right starting point.</h2>
-            <p className="mt-3 max-w-[720px] leading-relaxed text-secondary">Direct contact details are awaiting approval. The contact page presents the planned enquiry experience without collecting information.</p>
+            <p className="mt-3 max-w-[720px] leading-relaxed text-secondary">The Contact Us form provides a clear, secure starting point for a new enquiry.</p>
           </div>
-          <Button href="/contact" className="mt-6 shrink-0 tablet:mt-0">Open contact preview</Button>
+          <Button href="/contact" className="mt-6 shrink-0 tablet:mt-0">Contact Us</Button>
         </div>
       </Section>
     </>

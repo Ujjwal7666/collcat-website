@@ -62,7 +62,7 @@ export async function getAdminEnquiries() {
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase
     .from("enquiries")
-    .select("id, name, email, status, submitted_at")
+    .select("id, first_name, last_name, email, company, status, submitted_at")
     .order("submitted_at", { ascending: false });
 
   return { data, error: error ? "Enquiries could not be loaded." : null };
@@ -94,4 +94,24 @@ export async function getAdminTeamMember(id: string) {
   const { data, error } = await supabase.from("team_members").select().eq("id", id).maybeSingle();
 
   return { data, error: error ? "Team member details could not be loaded." : null };
+}
+
+export async function getAdminClients() {
+  await requireAdministrator("/admin/clients");
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, name, status, display_order, logo_path, updated_at")
+    .order("display_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  return { data, error: error ? "Clients could not be loaded." : null };
+}
+
+export async function getAdminClient(id: string) {
+  await requireAdministrator(`/admin/clients/${id}`);
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase.from("clients").select().eq("id", id).maybeSingle();
+
+  return { data, error: error ? "Client details could not be loaded." : null };
 }

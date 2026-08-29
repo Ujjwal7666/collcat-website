@@ -78,3 +78,21 @@ export async function getPublishedTeamMembers() {
     }),
   );
 }
+
+export async function getPublishedClients() {
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, name, logo_path, display_order")
+    .eq("status", "published")
+    .order("display_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) throw new Error("Unable to load published clients.");
+  const storage = createServiceRoleSupabaseClient().storage.from("content-media");
+  return Promise.all(data.map(async (client) => {
+    if (!client.logo_path) return { ...client, logoUrl: null };
+    const { data: signed, error: signingError } = await storage.createSignedUrl(client.logo_path, 3600);
+    return { ...client, logoUrl: signingError ? null : signed.signedUrl };
+  }));
+}

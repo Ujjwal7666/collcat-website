@@ -93,19 +93,36 @@ export type Database = {
       };
       enquiries: {
         Row: {
+          business_phone: string | null;
           closed_at: string | null;
+          company: string;
+          country: string | null;
           email: string;
+          first_name: string;
           id: string;
-          message: string;
-          name: string;
-          organisation: string | null;
+          last_name: string;
+          questions_comments: string | null;
           status: EnquiryStatus;
           submitted_at: string;
-          telephone: string | null;
+          title: string;
           updated_at: string;
         };
-        Insert: Partial<Database["public"]["Tables"]["enquiries"]["Row"]> & Pick<Database["public"]["Tables"]["enquiries"]["Row"], "name" | "email" | "message">;
+        Insert: Partial<Database["public"]["Tables"]["enquiries"]["Row"]> & Pick<Database["public"]["Tables"]["enquiries"]["Row"], "first_name" | "last_name" | "email" | "title" | "company">;
         Update: Partial<Database["public"]["Tables"]["enquiries"]["Row"]>;
+        Relationships: [];
+      };
+      clients: {
+        Row: {
+          created_at: string;
+          display_order: number;
+          id: string;
+          logo_path: string | null;
+          name: string;
+          status: ContentStatus;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["clients"]["Row"]> & Pick<Database["public"]["Tables"]["clients"]["Row"], "name">;
+        Update: Partial<Database["public"]["Tables"]["clients"]["Row"]>;
         Relationships: [];
       };
       team_members: {

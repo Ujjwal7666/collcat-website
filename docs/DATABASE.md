@@ -96,8 +96,8 @@ Enquiries are a simple private lead-review workflow, not a CRM.
 
 | Classification | Decision |
 | --- | --- |
-| **CONFIRMED required capture** | Name, email address, and message. Submission time and the current handling status are system-managed information. |
-| **CONFIRMED optional capture** | Organisation and telephone number. They must not block a visitor from making an enquiry. |
+| **CLIENT-CONFIRMED required capture — 2026-08-29** | First Name, Last Name, Email Address, Title, and Company. Submission time and the current handling status are system-managed information. |
+| **CLIENT-CONFIRMED optional capture — 2026-08-29** | Business Phone, Questions/Comments, and Country. They do not block submission. |
 | **CONFIRMED workflow** | An accepted enquiry begins as **New**. Authorized admins may change it to **In review** or **Closed**. Closing records the handling state only; it does not itself delete the enquiry. |
 | **CONFIRMED admin actions** | List, inspect private details, and change handling status. No CRM pipeline, assignment, notes, bulk operation, or automated communication is in MVP. |
 | **CONFIRMED validation** | Validate required fields, a well-formed email, practical input limits, and clear server-side error feedback. Browser validation complements—not replaces—the server-side rules. |
@@ -135,7 +135,7 @@ Enquiries are a simple private lead-review workflow, not a CRM.
 | Approved Case Study attribution, outcomes, and confidentiality decisions | **CONTENT PUBLICATION BLOCKER** | Does not block the model; blocks publication of each affected Case Study. |
 | Approved primary images and rights | **CONTENT QUALITY/PUBLICATION BLOCKER** | Does not block the technical workflow; media remains optional, but missing approved assets may block intended visual publication. |
 | Direct contact details | **PRODUCTION CONTACT BLOCKER** | Does not block architecture; blocks publishing final contact pathways. |
-| Privacy notice, consent decision, retention/deletion policy, and spam approach | **PRODUCTION ENQUIRY BLOCKER** | Blocks enabling persistent public enquiry collection. |
+| Privacy notice, consent decision, retention/deletion policy, and spam approach | **PRODUCTION ENQUIRY BLOCKER** | Does not block the approved local implementation; must be resolved before production enquiry collection is launched. |
 | Legal/footer links and social destinations | **PRODUCTION LAUNCH BLOCKER if required** | Does not block the content/admin architecture; blocks final legal/social publication when applicable. |
 | Hosting decision | **DEPLOYMENT BLOCKER ONLY** | Does not block local technical design or implementation. |
 
@@ -214,13 +214,19 @@ This architecture records the approved technical design only. It does **not** cr
 | Field | Purpose | Classification |
 | --- | --- | --- |
 | `id` | Stable UUID primary key. | **PROPOSED** |
-| `name`, `email`, `message` | Required visitor contact and enquiry information. | **CONFIRMED** |
-| `organisation`, `telephone` | Optional visitor-provided context. | **CONFIRMED** |
+| `first_name`, `last_name`, `email`, `title`, `company` | Required visitor contact and organisational information. | **CLIENT CONFIRMED / IMPLEMENTED 2026-08-29** |
+| `business_phone`, `questions_comments`, `country` | Optional visitor-provided contact/context. | **CLIENT CONFIRMED / IMPLEMENTED 2026-08-29** |
 | `status` | `new`, `in_review`, or `closed`, rendered as **New**, **In review**, and **Closed**. | **CONFIRMED** |
 | `submitted_at`, `updated_at`, `closed_at` | Submission, workflow, and closure timestamps. | **CONFIRMED** for submitted-at; **PROPOSED** for updated/closed-at |
 | privacy/consent/retention fields | Must match an approved legal/privacy decision before collection begins. | **TO BE CONFIRMED** |
 
 **CONFIRMED:** an enquiry is never publicly listed or read. “Closed” is a review state, not deletion. No notes, assignee, tags, exports, notifications, or CRM fields belong to MVP.
+
+### Clients schema design — approved 2026-08-29
+
+`public.clients` contains only `id`, required management/accessibility `name`, nullable private-Storage `logo_path`, non-negative `display_order`, `content_status`, and timestamps. A published Client must have a logo. There are no detail pages, descriptions, links, testimonials, case-study relationships, or other Client fields.
+
+Public queries return published rows ordered by `display_order ASC, name ASC`. Administrators manage all states through the existing session/RLS boundary. Deleting a Client also removes its logo through the CMS action; logo changes/removals clean up the prior object.
 
 ### Publishing, integrity, and indexing
 
@@ -259,6 +265,7 @@ This architecture records the approved technical design only. It does **not** cr
 | --- | --- | --- | --- |
 | `services` | `SELECT` published rows only. | Read and create/update/archive/delete all rows. | None by default. |
 | `case_studies` | `SELECT` published rows only. | Read and create/update/archive/delete all rows. | None by default. |
+| `clients` | `SELECT` published rows only. | Read and create/update/publish/unpublish/order/delete all rows. | Signed logo URL creation after a published-row query. |
 | `enquiries` | No direct database access. | Read/list and update approved workflow fields; deletion remains disabled until policy is approved. | Validated public form insertion only. |
 | `admin_users` | No access. | No general CMS management in MVP. | Trusted provisioning/revocation only. |
 | `storage.objects` in `content-media` | No direct object listing or reading. | Upload/read/update/delete only within the approved bucket/path convention. | Generate short-lived URLs after published-content verification. |
@@ -269,8 +276,8 @@ This architecture records the approved technical design only. It does **not** cr
 
 ### Storage architecture
 
-- **CONFIRMED:** use Supabase Storage only for the optional single primary image on a Service or Case Study.
-- **PROPOSED:** create one **private** bucket named `content-media`, rather than a public bucket. Bucket-relative object paths are `services/<service-id>/primary/<filename>` and `case-studies/<case-study-id>/primary/<filename>`.
+- **CONFIRMED:** use the private Supabase Storage bucket for approved content media, including Service/Case Study primary images, Team photos, and Client logos.
+- **CONFIRMED IMPLEMENTED:** one private bucket named `content-media` is used. Client logos use `clients/<client-id>/logo/<filename>`; public delivery is signed only after the Client row is confirmed published.
 - **PROPOSED:** administrator uploads are authorized by Storage RLS; public pages do not read the bucket directly. Server-side code first verifies published associated content, then issues a short-lived signed URL for rendering. This prevents draft media from becoming generally discoverable merely because it was uploaded.
 - **TO BE CONFIRMED:** allowed MIME types, maximum file size, maximum dimensions, image optimisation/transformation approach, signed-URL lifetime, and whether a decorative-image flag is needed.
 - **TO BE CONFIRMED before publication:** asset ownership, licence, client permission, and confidentiality approval. Storage preserves a file; it does not establish publication rights.
@@ -329,6 +336,8 @@ This architecture records the approved technical design only. It does **not** cr
 | 5 | `20260823000100_allow_anon_admin_helper_for_public_rls.sql` | Allows anonymous public-read policies to evaluate the private Administrator helper without exposing membership data. |
 | 6 | `20260824000100_team_members.sql` | Adds Team/Partner profiles, validation, published ordering, timestamp trigger, grants, and published/admin RLS policies. |
 | 7 | `20260829000100_service_content_structure.sql` | Approved optional Service sections, repeatable `service_approach_items` / `service_offerings`, indexes, timestamp triggers, transactional replacement function, grants, and published-parent/admin RLS. |
+| 8 | `20260829000200_contact_and_clients.sql` | Final Contact fields, legacy-enquiry preservation, `clients`, integrity/index/trigger, and published/admin RLS. |
+| 9 | `20260829000300_allow_service_role_enquiry_insert.sql` | Column-limited `service_role` enquiry insert grant for the validated server action; no anonymous policy or read access. |
 
 - **CONFIRMED IMPLEMENTED IN MIGRATIONS:** direct anonymous access is limited to published Services and Case Studies; there is no anonymous Enquiry policy. Authenticated non-administrators can only read their own administrator-membership row and published content.
 - **CONFIRMED IMPLEMENTED IN APPLICATION BOUNDARIES:** the service-role client is server-only and reserved for later validated enquiry insertion and verified signed-media URLs. Ordinary content mutations are intended to use the cookie session and RLS, not the service role.
@@ -336,7 +345,7 @@ This architecture records the approved technical design only. It does **not** cr
 
 ### Deferred safeguards and workflow
 
-- **DEFERRED:** no public enquiry insert is implemented until privacy/consent/retention/deletion and spam decisions are approved.
+- **CONFIRMED IMPLEMENTED 2026-08-29:** the approved Contact form inserts through a validated server action and a column-limited server-only grant. Direct anonymous enquiry reads/writes remain denied. Privacy notice, retention/deletion, and production spam controls remain launch decisions.
 - **DEFERRED:** the Storage bucket has no final MIME, size, dimension, transformation, or signed-URL-lifetime configuration because those inputs remain unapproved. No UI can upload to it in this phase.
 - **HISTORICAL PHASE-6 BOUNDARY:** no public route consumed database content at that point. The 2026-08-29 approved Service extension now connects only Home Services, the Service listing, and Service details to published database records; other mock-driven public content remains unchanged.
 
@@ -360,6 +369,14 @@ This architecture records the approved technical design only. It does **not** cr
 - Anonymous/authenticated public reads are permitted only when the parent Service is published. Authenticated writes require `private.is_admin()`; the replacement RPC is authenticated-only, security-invoker, and therefore keeps RLS active.
 - The CMS validates repeatable items server-side and supports add, edit, remove, explicit order, move up/down, and one Save action. Empty optional top-level fields are stored as null and omitted from public output.
 - `supabase/dev-samples/services.sql` is a manual, idempotent development fixture containing five clearly marked `sample-*` records with 2–5 Approach and 2–6 Offering items, mixed optional fields, draft/published state, and one test image path. Automatic seeding remains disabled; replace/remove these records before client content entry.
+
+### Approved Contact and Clients extension — 2026-08-29
+
+- **CONTACT:** the browser and server validate the exact approved fields. The server-only service-role client can insert only the eight enquiry columns; anonymous callers have no table policy, grant, read, or write capability. Admin list/detail views expose the submitted fields and retain the existing New/In review/Closed workflow.
+- **LEGACY ENQUIRIES:** prior `name`, `organisation`, `telephone`, and `message` data are preserved through column renames. Required fields absent from historical records receive explicit `Not captured (legacy)` markers rather than fabricated business values.
+- **CLIENTS:** `/admin/clients` supports create, edit, draft/published state, order, logo upload/change/remove, and confirmed deletion. JPEG/PNG/WebP files up to 5 MiB are signature-checked and stored privately under the Client path convention.
+- **PUBLIC:** Home displays logos only, with Client names used as image alternative text. Only published ordered rows are queried; signed URLs expire after one hour, and an explicit empty state appears when no approved logos exist.
+- **CONFIRMED LIVE:** migrations 8–9, database lint, administrator/non-administrator RLS, public visibility/order, signed rendering, logo lifecycle cleanup, enquiry insertion, and anonymous enquiry denial were exercised locally. Production privacy/retention and spam-control decisions remain unresolved launch gates.
 - **CONFIRMED IMPLEMENTED:** enquiry actions can update only the approved status and closure timestamp. They do not create enquiries, add notes/assignments, or expose data to public users.
 - **CONFIRMED IMPLEMENTED:** all CMS reads/mutations use the session/RLS client after `requireAdministrator()`; the service-role client remains unused by CMS work. Database constraints and RLS remain the final enforcement layer once migrations are applied.
 - **DEFERRED:** primary-image path/alt-text fields are intentionally absent from CMS forms until the approved media workflow. Deletion is intentionally absent until the archive-versus-hard-delete policy is decided. Privacy/consent/retention/deletion and spam decisions still block public persistent enquiry submission.

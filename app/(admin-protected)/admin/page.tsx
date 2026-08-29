@@ -13,11 +13,12 @@ export default async function AdminDashboardPage() {
       <p className="mt-4 leading-relaxed text-secondary">
         Signed in{administrator.email ? ` as ${administrator.email}` : ""}. Choose a content area to manage approved website information.
       </p>
-      <div className="mt-8 grid gap-5 tablet:grid-cols-2 desktop:grid-cols-4">
+      <div className="mt-8 grid gap-5 tablet:grid-cols-2 desktop:grid-cols-5">
         {[
           { href: "/admin/services", label: "Services", description: "Manage the consultancy catalogue." },
           { href: "/admin/projects", label: "Case Studies", description: "Manage completed-work stories." },
           { href: "/admin/team", label: "Team / Partners", description: "Manage public people profiles." },
+          { href: "/admin/clients", label: "Clients", description: "Manage published client logos." },
           { href: "/admin/enquiries", label: "Enquiries", description: "Review private visitor submissions." },
         ].map((area) => (
           <Link key={area.href} href={area.href} className="rounded-xl border border-border bg-surface p-5 shadow-quiet transition-colors hover:border-brand-700 hover:bg-brand-100">

@@ -7,6 +7,12 @@
 - Optional LinkedIn, email, and phone actions appear as compact recognizable symbols (`in`, envelope, and telephone) rather than primary text labels. Every action has an accessible name and tooltip/title.
 - Render an action only when its value exists. Do not show empty placeholders, disabled icons, or icon-selection controls in the CMS.
 
+## Client logo grid
+
+- Home presents published Client logos in a responsive two/three/five-column grid using existing surface, border, radius, spacing, and focus/contrast tokens.
+- Logo frames use a neutral white surface and `object-contain` treatment so varied logo proportions remain legible without cropping. Client names supply meaningful image alternatives but are not visible captions.
+- If no published usable logos exist, render the shared truthful empty state. Do not invent client names, links, descriptions, testimonials, or decorative placeholders.
+
 ## Phase 2C status
 
 This is the final visual-system specification for the approved Phase 2A/2B MVP. It preserves Collcat's deep-plum, serif-led consultancy identity while defining a cleaner, restrained corporate system for public and admin surfaces. It is a design specification only; no tokens, fonts, components, layouts, or dependencies are implemented in this phase.

@@ -21,7 +21,7 @@ export default async function ServicesPage() {
       <Section>
         <ServiceGrid services={services} />
       </Section>
-      <CTASection title="Not sure where to begin?" description="The contact preview gives visitors a simple path to start a conversation without forcing a service selection." actionLabel="Go to contact" actionHref="/contact" />
+      <CTASection title="Not sure where to begin?" description="The Contact Us form gives visitors a simple path to start a conversation without forcing a service selection." actionLabel="Go to contact" actionHref="/contact" />
     </>
   );
 }

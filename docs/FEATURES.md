@@ -20,6 +20,7 @@ The Phase 1 reference inventory remains contextual evidence. The requirements be
 | Services | DYNAMIC / ADMIN-MANAGED | Admin users can create, list, edit, publish/unpublish, and archive/delete services; manage service descriptions, categories, ordering, featured status where used, media, and SEO-friendly URL slugs. |
 | Projects / case studies / success stories | DYNAMIC / ADMIN-MANAGED | Admin users can create, list, edit, publish/unpublish, and archive/delete published work; manage related service, content, media, ordering/featured status where used, and SEO-friendly URL slugs. |
 | Enquiries | DYNAMIC / ADMIN-MANAGED | Visitors can submit validated enquiries; authorized admins can view, inspect, and update a handling status. |
+| Clients | DYNAMIC / ADMIN-MANAGED | Administrators manage a client name, private-Storage logo, publication state, and display order; Home shows published logos only. |
 | Company information | CLIENT-CONFIRMATION REQUIRED | Keep static in MVP unless the client confirms content self-management is useful. |
 | Site settings/contact details | CLIENT-CONFIRMATION REQUIRED | Keep static in MVP unless the client confirms a small company/settings administration area. |
 
@@ -66,6 +67,7 @@ The admin is a protected, minimal CMS for non-technical client users. It must pr
 | `/admin/services` | Manage the active public service catalogue. | Create; list/read; edit; publish/unpublish; archive or delete with confirmation; associate/manage approved media. |
 | `/admin/projects` | Manage public case studies/projects. | Create; list/read; edit; publish/unpublish; archive or delete with confirmation; link related service; associate/manage approved media. |
 | `/admin/enquiries` | Review incoming leads. | List/read; view submitted detail; update handling status. Deletion/retention process is CLIENT-CONFIRMATION REQUIRED. |
+| `/admin/clients` | Manage the Home client-logo collection. | Create; edit; publish/unpublish; order; upload/change/remove logo; delete with confirmation. |
 
 - Protected access is required for all admin routes.
 - Basic rich text/content editing may be used if justified during design; advanced workflows, revisions, scheduling, granular permissions, analytics, and bulk operations are not MVP requirements.
@@ -85,6 +87,7 @@ The admin is a protected, minimal CMS for non-technical client users. It must pr
 - Valid enquiries must be available to authorized admins in `/admin/enquiries`.
 - Enquiry status should support at least a practical review workflow; exact labels are to be defined during technical design.
 - Email notification, recipient(s), confirmation email, consent wording, privacy policy, retention period, and deletion/archival rules are CLIENT-CONFIRMATION REQUIRED.
+- **CLIENT CONFIRMED 2026-08-29:** required fields are First Name, Last Name, Email Address, Title, and Company. Business Phone, Questions/Comments, and Country are optional. No additional Contact form fields are approved.
 
 ## Non-functional requirements
 
@@ -175,7 +178,7 @@ This is a feature-level decision record; the conceptual fields and Phase 4 techn
 
 ### Enquiries
 
-- **CONFIRMED:** Capture name, email, and message; organisation and telephone are optional. Authorized administrators can view the enquiry and move it through **New**, **In review**, and **Closed**.
+- **CONFIRMED 2026-08-29:** capture required First Name, Last Name, Email Address, Title, and Company; Business Phone, Questions/Comments, and Country are optional. Authorized administrators can view every supplied value and move the enquiry through **New**, **In review**, and **Closed**.
 - **CONFIRMED:** This is a private, lightweight enquiry review flow—not a CRM. Closing an enquiry does not delete it.
 - **TO BE CONFIRMED before persistent public submission:** privacy/consent wording and basis, retention duration, deletion/anonymisation procedure, deletion authority, and spam protection.
 - **FUTURE:** Notifications, auto-replies, assignment, notes, tags, exports, and CRM integrations.
@@ -191,7 +194,7 @@ This is a feature-level decision record; the conceptual fields and Phase 4 techn
 
 - **CONFIRMED:** The public Services and Case Studies features are backed by separate records and public reads may return only published records. A Case Study's optional primary-Service reference provides the only MVP relationship.
 - **CONFIRMED:** Enquiries are private. A visitor does not receive database read access or an enquiry-management capability; authorized administrators review and update the three approved statuses.
-- **PROPOSED:** The public form submits to a validated Next.js server boundary rather than directly to Supabase. That boundary will create the enquiry only after the outstanding privacy and spam gates are resolved.
+- **CONFIRMED IMPLEMENTED 2026-08-29:** The public form submits to a validated Next.js server boundary rather than directly to Supabase. Production privacy/retention and spam safeguards remain launch gates.
 - **PROPOSED:** Primary images remain optional content fields. Administrators upload/manage them through a private Storage workflow; published public pages receive time-limited server-generated URLs rather than a public bucket listing.
 - **TO BE CONFIRMED:** The policy required to enable persistent public enquiry submission and exact image upload restrictions.
 
@@ -210,6 +213,8 @@ This is a feature-level decision record; the conceptual fields and Phase 4 techn
 ## Phase 7 CMS feature status
 
 - **CONFIRMED IMPLEMENTED:** Services and Case Studies each have protected list, empty, create, edit, validation, error, publication-state, ordering, and featured-selection experiences. Case Studies retain one optional primary Service relationship.
-- **CONFIRMED IMPLEMENTED:** Enquiries have protected list, empty, unavailable, inspection, and status-update experiences only. The UI states plainly that public collection remains disabled pending privacy and spam approval.
+- **CONFIRMED IMPLEMENTED:** Enquiries have protected list, empty, unavailable, inspection, and status-update experiences. The approved Contact form now creates privately reviewable records through the server-only insertion boundary.
+- **CONFIRMED IMPLEMENTED 2026-08-29:** Contact intake is active through browser/server validation and a least-privilege server-only insert boundary. Direct anonymous Enquiry access remains disabled.
+- **CONFIRMED IMPLEMENTED 2026-08-29:** Clients have protected list/create/edit/delete routes, publication/order controls, private logo lifecycle, published-only signed Home rendering, and a public empty state. No detail routes or additional Client content exist.
 - **TO BE CONFIRMED:** archive versus hard-delete policy before any destructive control is added; media validation and rights before primary-image controls are added.
 - **DEFERRED:** CMS media upload, galleries, public dynamic rendering, enquiry intake, notifications, CRM features, and all advanced roles.

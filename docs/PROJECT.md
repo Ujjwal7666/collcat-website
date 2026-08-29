@@ -10,6 +10,8 @@
 
 **Pre-Phase-8 Service requirement change (completed 2026-08-29):** the client confirmed the final Service content structure. Repeatable Approach and internal Offering items, optional Client Commitment / Quality Assurance, CMS management, scoped published rendering, and removable local samples are implemented and validated. Phase 8 remains not started.
 
+**Pre-Phase-8 Contact/Clients change (completed 2026-08-29):** Contact uses the final approved eight-field set with validated private storage and admin review. A separate administrator-managed Clients collection supplies ordered published logos to Home through private signed Storage delivery. No Client detail/content features were added, and Phase 8 remains not started.
+
 This repository is the independent implementation of the new Collcat website. The existing public website is reference-only for the company's branding, logo, visual identity, content direction, and general structure. Its source code, implementation, architecture, and deployment are out of scope.
 
 ## Confirmed decisions
@@ -26,6 +28,7 @@ This repository is the independent implementation of the new Collcat website. Th
 - A protected admin dashboard is required. It must enable non-technical client users to manage services and projects/case studies/success stories without source-code changes.
 - Contact enquiries are part of the required admin scope for review and management.
 - Team/Partner profiles are a reusable, admin-managed public collection. Optional LinkedIn, email, and phone values render as accessible icons only when present.
+- Clients are a minimal admin-managed collection of name, logo, display order, and publication state; Home visibly renders logos only.
 
 ## Phase 2A — Locked requirements
 

@@ -112,7 +112,7 @@ The application uses the Next.js App Router at the repository root. The present 
 - **CONFIRMED IMPLEMENTED:** Client Commitment and Quality Assurance are nullable Service fields. Public components conditionally render them and query only published parent/child content.
 - **CONFIRMED IMPLEMENTED:** administrator saves use server validation plus a security-invoker transactional child-replacement function under existing RLS. The public Service list, featured Home section, and detail route now use the published Service data boundary solely to verify this approved model.
 - **CONFIRMED IMPLEMENTED:** a shared protected loading state, error state, explicit empty states, generic data-unavailable messages, keyboard-labelled forms, and visible native/design-system focus styles support the administrator experience.
-- **DEFERRED:** no delete action is exposed because archive-versus-hard-delete remains unresolved. No media/UI Storage call, public content query replacement, persistent public enquiry route, or service-role CMS mutation exists.
+- **HISTORICAL PHASE-7 BOUNDARY:** no delete/media/public-enquiry behavior existed at that point. Later approved Team, Service, Contact, and Clients additions are documented below; unrelated destructive controls and broader media work remain deferred.
 
 ## Local backend activation — 2026-08-23
 
@@ -128,3 +128,10 @@ The application uses the Next.js App Router at the repository root. The present 
 - `team_members` is public editorial content, not identity or authorization data. `admin_users` remains the sole Administrator membership boundary.
 - Profile-image upload/change/remove stays server-side and uses the existing private `content-media` bucket. No browser service-role access, second storage system, new authentication mechanism, or individual member-detail route is introduced.
 - **CONFIRMED IMPLEMENTED:** the migration, typed data boundaries, public Home/Team rendering, protected CMS routes/actions, signed image delivery, optional icon actions, and image lifecycle are implemented and live-verified locally.
+
+## Pre-Phase-8 Contact and Clients addition — 2026-08-29
+
+- The Contact form is a focused Client Component for immediate validation and feedback; its Server Action repeats validation and inserts through the existing isolated service-role client. That role has only a column-limited Enquiry `INSERT` grant. Public callers never receive the key or direct table access.
+- `clients` is a dedicated content entity with name, private logo path, display order, publication status, and timestamps only. `/admin/clients` follows the Team route/action/data patterns and rechecks administrator membership at every read/mutation.
+- Client logo upload/change/remove/delete uses authenticated Storage RLS under `clients/<id>/logo/<filename>`. Public Home queries published rows first and signs private objects server-side. Names are used for accessible alternatives but not visible logo captions.
+- No Client detail route, description, external URL, testimonial, Case Study relationship, second bucket/backend, or general media library was introduced. Phase 8 remains unstarted.
