@@ -1,5 +1,6 @@
 export type ContentStatus = "draft" | "published" | "archived";
 export type EnquiryStatus = "new" | "in_review" | "closed";
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   public: {
@@ -12,8 +13,8 @@ export type Database = {
       };
       services: {
         Row: {
+          client_commitment: string | null;
           created_at: string;
-          description: string;
           id: string;
           is_featured: boolean;
           primary_image_alt: string | null;
@@ -21,6 +22,7 @@ export type Database = {
           published_at: string | null;
           seo_description: string | null;
           seo_title: string | null;
+          quality_assurance: string | null;
           slug: string;
           sort_order: number;
           status: ContentStatus;
@@ -28,9 +30,37 @@ export type Database = {
           title: string;
           updated_at: string;
         };
-        Insert: Partial<Database["public"]["Tables"]["services"]["Row"]> & Pick<Database["public"]["Tables"]["services"]["Row"], "title" | "slug" | "summary" | "description">;
+        Insert: Partial<Database["public"]["Tables"]["services"]["Row"]> & Pick<Database["public"]["Tables"]["services"]["Row"], "title" | "slug" | "summary">;
         Update: Partial<Database["public"]["Tables"]["services"]["Row"]>;
         Relationships: [];
+      };
+      service_approach_items: {
+        Row: {
+          created_at: string;
+          description: string;
+          display_order: number;
+          id: string;
+          service_id: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["service_approach_items"]["Row"]> & Pick<Database["public"]["Tables"]["service_approach_items"]["Row"], "service_id" | "title" | "description">;
+        Update: Partial<Database["public"]["Tables"]["service_approach_items"]["Row"]>;
+        Relationships: [{ foreignKeyName: "service_approach_items_service_id_fkey"; columns: ["service_id"]; referencedRelation: "services"; referencedColumns: ["id"] }];
+      };
+      service_offerings: {
+        Row: {
+          created_at: string;
+          description: string;
+          display_order: number;
+          id: string;
+          service_id: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["service_offerings"]["Row"]> & Pick<Database["public"]["Tables"]["service_offerings"]["Row"], "service_id" | "title" | "description">;
+        Update: Partial<Database["public"]["Tables"]["service_offerings"]["Row"]>;
+        Relationships: [{ foreignKeyName: "service_offerings_service_id_fkey"; columns: ["service_id"]; referencedRelation: "services"; referencedColumns: ["id"] }];
       };
       case_studies: {
         Row: {
@@ -78,9 +108,33 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["enquiries"]["Row"]>;
         Relationships: [];
       };
+      team_members: {
+        Row: {
+          bio: string | null;
+          created_at: string;
+          display_order: number;
+          email: string | null;
+          id: string;
+          image_path: string | null;
+          linkedin_url: string | null;
+          name: string;
+          phone: string | null;
+          status: ContentStatus;
+          title: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["team_members"]["Row"]> & Pick<Database["public"]["Tables"]["team_members"]["Row"], "name" | "title">;
+        Update: Partial<Database["public"]["Tables"]["team_members"]["Row"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      replace_service_items: {
+        Args: { target_service_id: string; approach_items: Json; offering_items: Json };
+        Returns: undefined;
+      };
+    };
     Enums: { content_status: ContentStatus; enquiry_status: EnquiryStatus };
     CompositeTypes: Record<string, never>;
   };

@@ -1,4 +1,4 @@
-import { mockCaseStudies, mockServices } from "@/app/(public)/_lib/mock-content";
+import { mockCaseStudies } from "@/app/(public)/_lib/mock-content";
 import { Button } from "@/app/_components/button";
 import { CTASection } from "@/app/_components/cta-section";
 import { Hero } from "@/app/_components/hero";
@@ -8,10 +8,16 @@ import { Section } from "@/app/_components/section";
 import { SectionHeading } from "@/app/_components/section-heading";
 import { ServiceGrid } from "@/app/_components/service-grid";
 import { TextLink } from "@/app/_components/text-link";
+import { TeamGrid } from "@/app/_components/team-grid";
+import { getPublishedServices, getPublishedTeamMembers } from "@/app/_lib/content/published-content";
 
-export default function HomePage() {
-  const featuredServices = mockServices.filter((service) => service.featured);
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const services = await getPublishedServices();
+  const featuredServices = services.filter((service) => service.is_featured);
   const featuredCaseStudies = mockCaseStudies.filter((caseStudy) => caseStudy.featured);
+  const teamMembers = await getPublishedTeamMembers();
 
   return (
     <>
@@ -82,6 +88,14 @@ export default function HomePage() {
             </article>
           ))}
         </div>
+      </Section>
+
+      <Section>
+        <div className="flex flex-col justify-between gap-6 tablet:flex-row tablet:items-end">
+          <SectionHeading eyebrow="Team / Partners" title="Meet the people behind Collcat." description="Published profiles are managed by Collcat and shown in their approved order." />
+          <TextLink href="/team" className="shrink-0">View the full team</TextLink>
+        </div>
+        <div className="mt-10"><TeamGrid members={teamMembers} /></div>
       </Section>
 
       <CTASection title="Ready to discuss a priority?" description="Use the enquiry preview to see the intended conversion journey. Delivery, storage, and privacy handling will be enabled only after their backend decisions are approved." actionLabel="Contact Collcat" actionHref="/contact" />

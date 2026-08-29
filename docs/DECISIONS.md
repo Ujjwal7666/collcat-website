@@ -131,3 +131,15 @@ Record material architectural, product, design, data, security, and dependency d
 ## Open decisions
 
 - TODO — To be decided during requirements/design phase: exact validation/slug/archive details, administrator provisioning/recovery, spam control, privacy/consent/retention/deletion requirements, approved final content/assets and rights, testing strategy, integrations, and production hosting.
+
+## 2026-08-24 — Add dynamic Team / Partner profiles before Phase 8
+
+- **Decision:** Add a separate admin-managed `team_members` content collection, a Home section, `/team` listing, and `/admin/team` CRUD/media workflow before Phase 8. Use the existing private Supabase Storage bucket and Administrator/RLS architecture.
+- **Rationale:** Team/Partner profiles are a newly identified website requirement that was absent from the original reference-derived scope and documentation. A reusable collection avoids hard-coding one Managing Partner and supports multiple ordered profiles.
+- **Consequences:** Public team data is database-driven and published-only. Team profiles do not grant CMS access. Profile photos use private Storage and server-side signed delivery. LinkedIn, email, and phone remain optional and generate accessible icons only when present. No member slug/detail route, second backend/CMS/auth system, hosting decision, or Phase 8 work is introduced.
+
+## 2026-08-29 — Client-approved Service content structure before Phase 8
+
+- **Decision:** Model each Service with its existing basic/publishing/media/SEO fields, dedicated repeatable Approach and internal Offering child tables, and nullable Client Commitment / Quality Assurance fields. Rename the overlapping required `description` column to `client_commitment`, preserving existing values for editorial review instead of keeping duplicate long-form fields.
+- **Rationale:** Dedicated child entities support flexible counts and ordering without fixed numbered columns or a generic page builder. Nullable top-level sections exactly match the approved omission behavior.
+- **Consequences:** The Service CMS can add, edit, remove, reorder, and save both collections. Published Service pages render only populated collections/optional sections. Child RLS follows the published parent for reads and the existing Administrator boundary for writes. Five removable manual local samples exercise variable counts and optional states. This is a scoped pre-Phase-8 requirement addition; Phase 8 has not started.

@@ -1,5 +1,12 @@
 # Design System
 
+## Team / Partner profile cards
+
+- Use the existing surface, border, radius, spacing, type, focus, and responsive-grid tokens. Profile photography uses a consistent portrait crop without inventing a new visual token family.
+- Name and position/title form the primary hierarchy; biography is optional supporting copy.
+- Optional LinkedIn, email, and phone actions appear as compact recognizable symbols (`in`, envelope, and telephone) rather than primary text labels. Every action has an accessible name and tooltip/title.
+- Render an action only when its value exists. Do not show empty placeholders, disabled icons, or icon-selection controls in the CMS.
+
 ## Phase 2C status
 
 This is the final visual-system specification for the approved Phase 2A/2B MVP. It preserves Collcat's deep-plum, serif-led consultancy identity while defining a cleaner, restrained corporate system for public and admin surfaces. It is a design specification only; no tokens, fonts, components, layouts, or dependencies are implemented in this phase.

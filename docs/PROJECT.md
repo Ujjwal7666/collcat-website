@@ -4,7 +4,11 @@
 
 **Current phase:** Phase 7 complete — Admin CMS
 
-**Backend activation:** In progress. Local Supabase, migrations, RLS, Auth, Storage, Next.js connectivity, and ephemeral Administrator CMS operations were verified on 2026-08-23. Permanent development Administrator provisioning and final login/session verification remain; Phase 8 has not started.
+**Backend activation:** Complete. Local Supabase, migrations, RLS, Auth, Storage, Next.js connectivity, Administrator provisioning, and CMS operations were verified on 2026-08-23. Phase 8 has not started.
+
+**Pre-Phase-8 requirement change:** Team/Partner profiles are now confirmed. Published profiles are database-driven on Home and `/team`; authorized administrators manage the separate `team_members` collection at `/admin/team`, including private Supabase Storage profile photos. This requirement does not make public team members CMS administrators and does not begin Phase 8.
+
+**Pre-Phase-8 Service requirement change (completed 2026-08-29):** the client confirmed the final Service content structure. Repeatable Approach and internal Offering items, optional Client Commitment / Quality Assurance, CMS management, scoped published rendering, and removable local samples are implemented and validated. Phase 8 remains not started.
 
 This repository is the independent implementation of the new Collcat website. The existing public website is reference-only for the company's branding, logo, visual identity, content direction, and general structure. Its source code, implementation, architecture, and deployment are out of scope.
 
@@ -21,6 +25,7 @@ This repository is the independent implementation of the new Collcat website. Th
 - Production hosting: TODO — To be decided during requirements/design phase.
 - A protected admin dashboard is required. It must enable non-technical client users to manage services and projects/case studies/success stories without source-code changes.
 - Contact enquiries are part of the required admin scope for review and management.
+- Team/Partner profiles are a reusable, admin-managed public collection. Optional LinkedIn, email, and phone values render as accessible icons only when present.
 
 ## Phase 2A — Locked requirements
 
@@ -51,10 +56,11 @@ The new website is a professional, lead-generation website for a multi-disciplin
 │   └── /services/[slug]
 ├── /projects                 (public label: Case Studies)
 │   └── /projects/[slug]
+├── /team
 └── /contact
 ```
 
-The required public information hierarchy is Home → section listing → detail page for dynamic Services and Case Studies. About and Contact are top-level destinations. No other public content area is included in the MVP sitemap.
+The required public information hierarchy is Home → section listing → detail page for dynamic Services and Case Studies. About, Team, and Contact are top-level destinations. Team is a listing only; no individual member route is required.
 
 #### Final admin sitemap — CONFIRMED
 
@@ -62,6 +68,7 @@ The required public information hierarchy is Home → section listing → detail
 /admin                        Dashboard
 ├── /admin/services            Services
 ├── /admin/projects            Projects / Case Studies
+├── /admin/team                Team / Partners
 └── /admin/enquiries           Enquiries
 ```
 
@@ -69,7 +76,7 @@ These are the required top-level admin destinations. Create/edit views are neces
 
 #### Navigation structure
 
-- **CONFIRMED:** Public navigation must provide direct access to Home, About, Services, Case Studies, and Contact.
+- **CONFIRMED:** Public navigation must provide direct access to Home, About, Services, Case Studies, Team, and Contact.
 - **PROPOSED:** Use a flat primary navigation rather than a service dropdown. The listing page is the service discovery entry point; each service detail is reached from that page, featured content, or relevant CTA.
 - **PROPOSED:** Label `/projects` as **Case Studies** in public navigation while retaining the confirmed `/projects` URL namespace. This preserves a concise URL and makes the content's completed-work purpose clear.
 - **PROPOSED:** Give Contact visual emphasis as the global conversion route. Footer navigation should repeat the same required public destinations and approved contact/legal links only.
@@ -77,7 +84,7 @@ These are the required top-level admin destinations. Create/edit views are neces
 
 #### URL and slug rules
 
-- **CONFIRMED:** Static public URLs are `/`, `/about`, `/services`, `/projects`, and `/contact`. Dynamic service URLs use `/services/[slug]`; dynamic case-study URLs use `/projects/[slug]`.
+- **CONFIRMED:** Static public URLs are `/`, `/about`, `/services`, `/projects`, `/team`, and `/contact`. Dynamic service URLs use `/services/[slug]`; dynamic case-study URLs use `/projects/[slug]`. Team members do not have profile-detail URLs.
 - **PROPOSED:** Slugs are human-readable, lowercase, hyphen-separated, unique within their content type, and derived from approved editorial titles. A service and a case study may use the same slug because their namespaces differ.
 - **PROPOSED:** Reserved static segments must not be used as dynamic slugs. Published content receives page-specific metadata; unpublished content has no public detail page.
 - **CONFIRMED:** Admin URLs are not public-content URLs and must not be indexed.
@@ -92,14 +99,15 @@ These are the required top-level admin destinations. Create/edit views are neces
 | Service detail | Service child | DYNAMIC / ADMIN-MANAGED | Render only a published matching service; unknown/unpublished slug resolves to public not-found. |
 | Case Studies | Dynamic-content listing | DYNAMIC / ADMIN-MANAGED | Show published case studies; provide an honest empty state if none are published. |
 | Case-study detail | Case-study child | DYNAMIC / ADMIN-MANAGED | Render only a published matching case study; unknown/unpublished slug resolves to public not-found. |
+| Team / Partners | Top-level people listing | DYNAMIC / ADMIN-MANAGED | Show published profiles in approved display order; omit missing optional contact actions. |
 | Contact | Top-level conversion page | Mixed static contact details plus DYNAMIC enquiry submission | Provide validation, submission success/error feedback, and a clear completion state. |
 | Admin sections | Protected management | DYNAMIC / ADMIN-MANAGED | Unauthorized access is denied; empty lists explain that no records exist and retain the relevant creation path. |
 
 #### Content relationships and flows
 
 - **PROPOSED — Services → Case Studies:** A service may have zero or more related case studies. A case study may optionally name one primary related service in MVP. Do not introduce multiple-service tagging in MVP unless later confirmed.
-- **CONFIRMED — public visibility:** Only published services and case studies appear in public listings, feature areas, and detail routes. Draft/unpublished content remains admin-only.
-- **CONFIRMED — Admin → public content:** Authorized administrators manage the source content in Services and Projects/Case Studies; publishing controls whether that content is visible on public routes.
+- **CONFIRMED — public visibility:** Only published services, case studies, and team members appear in public listings, feature areas, and detail routes where applicable. Draft/unpublished content remains admin-only.
+- **CONFIRMED — Admin → public content:** Authorized administrators manage the source content in Services, Projects/Case Studies, and Team/Partners; publishing controls whether that content is visible on public routes.
 - **CONFIRMED — Contact → enquiry:** A visitor reaches Contact through direct navigation or a CTA, submits a validated enquiry, receives a completion/success-or-error state, and authorized administrators review the resulting enquiry in `/admin/enquiries`.
 - **TO BE CONFIRMED:** Enquiry notification delivery, recipients, retention/deletion, and the exact submission confirmation wording.
 

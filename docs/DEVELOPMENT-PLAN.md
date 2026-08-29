@@ -86,10 +86,22 @@
 - Kept public fixtures intact and excluded media workflow, delete/archive controls, public enquiry intake, notifications, CRM features, and dynamic-public integration.
 - Build and lint validate the CMS boundary. A local Supabase stack or approved development project is still required to apply migrations and verify live CRUD, RLS, and administrator membership before any production-like use.
 
-### Backend activation verification (in progress — 2026-08-23)
+### Backend activation verification (completed — 2026-08-23)
 
 - Activated the checked-in local Supabase stack, replayed the ordered migrations, corrected two configuration/RLS issues found only through live testing, and verified schema, Auth, RLS, Storage, Next.js connectivity, and Administrator CMS data operations.
-- Permanent development Administrator provisioning and its final browser login/session check remain before this verification step can be marked complete and Phase 8 readiness can be confirmed.
+- Permanent development Administrator provisioning and email/password authentication were completed without committing credentials.
+
+### Pre-Phase-8 requirement addition — Team / Partners
+
+- Update the approved scope and architecture documents, then add the ordered `team_members` migration, published-only RLS, existing private-Storage path convention, protected `/admin/team` CRUD/media workflow, reusable public cards, Home section, and `/team` listing.
+- Validate clean migration replay, schema/RLS/Storage behavior, Administrator CRUD, upload/change/remove/delete, optional contacts, ordering, public visibility, public routes, lint, and build.
+- Stop after this requirement and readiness report. Do not automatically begin Phase 8.
+- **COMPLETED 2026-08-24:** documentation, migration, RLS, private Storage lifecycle, protected CMS CRUD, Home section, `/team`, accessible optional icons, ordering, visibility, lint, build, and live database verification are complete.
+
+### Pre-Phase-8 requirement addition — approved Service content model
+
+- **COMPLETED 2026-08-29:** implemented the client-confirmed Service structure with repeatable ordered Approach/Offering children, optional Client Commitment/Quality Assurance, protected CMS controls, scoped published Service listing/Home/detail integration, removable local sample data, and live migration/RLS/render validation.
+- Kept Case Studies, enquiries, separate media-phase work, the broader Dynamic Public Website phase, SEO phase, deployment, and unrelated refactoring out of scope. Phase 8 was not started.
 
 ### Phase 3 — Implementation
 

@@ -1,5 +1,14 @@
 # Features
 
+## Team / Partners — confirmed pre-Phase-8 requirement
+
+- Home includes a database-driven Team/Partners section and `/team` provides the dedicated public listing. No individual profile route or slug is required.
+- Only published `team_members` records appear publicly, ordered by `display_order` and then name.
+- A reusable profile card supports a private-Storage profile photo, full name, position/title, optional short biography, and optional LinkedIn, email, and phone actions.
+- Public contact/social actions use recognizable, accessible icons with labels/tooltips. An absent optional value produces no icon, placeholder, or disabled control.
+- `/admin/team` supports protected list, create, edit, publish/unpublish, ordering, profile-image upload/change/remove, and delete operations through the existing Administrator authorization and RLS boundaries.
+- Team members and `admin_users` are separate concepts: public profiles do not grant CMS access, and CMS administrators are not automatically public profiles.
+
 ## Requirements status
 
 The Phase 1 reference inventory remains contextual evidence. The requirements below define the new website MVP; they do not authorize implementation yet.
@@ -153,7 +162,7 @@ This is a feature-level decision record; the conceptual fields and Phase 4 techn
 
 ### Services and Case Studies
 
-- **CONFIRMED:** Services require title, slug, summary, description, publication state, and listing order. Home-featured selection is an optional capability; SEO overrides and one optional primary image are not required to publish.
+- **CONFIRMED 2026-08-29:** Services require title, slug, summary, publication state, listing order, and flexible ordered Approach and internal Offering items. Client Commitment and Quality Assurance are optional and disappear entirely when empty. Home-featured selection remains optional; SEO overrides and one optional primary image are not required to publish.
 - **CONFIRMED:** Case Studies require title, slug, summary, story, publication state, and listing order. The primary related Service, challenge, approach, outcome, client/context, date/year, media, and SEO overrides are optional so unapproved evidence is never implied.
 - **CONFIRMED:** A Case Study may optionally relate to one primary Service. Services and Case Studies remain independent content types and lists.
 - **FUTURE:** Multiple related Services, filtering, search, pagination, galleries, revisions, scheduling, and richer content blocks.

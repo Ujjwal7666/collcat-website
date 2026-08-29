@@ -6,6 +6,7 @@ const adminLinks = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/services", label: "Services" },
   { href: "/admin/projects", label: "Case Studies" },
+  { href: "/admin/team", label: "Team" },
   { href: "/admin/enquiries", label: "Enquiries" },
 ];
 

@@ -68,7 +68,7 @@ Services describe Collcat's current offer. They are not completed-work records a
 
 | Classification | Content or system information | Why it is needed |
 | --- | --- | --- |
-| **CONFIRMED required** | Title, public slug, card summary, main description, draft/published state, listing order, and created/updated audit timestamps. | Supports the Service listing, detail route, admin editing, stable public URLs, publishing, and basic administration. |
+| **CONFIRMED required** | Title, public slug, card summary, draft/published state, listing order, repeatable Approach items, repeatable internal Offerings, and created/updated audit timestamps. | Supports the approved Service listing/detail structure, admin editing, stable public URLs, publishing, and flexible ordered content. |
 | **CONFIRMED required capability** | Optional selection for Home-featured presentation. | Home may show selected published Services, but no Service is required to be featured. |
 | **CONFIRMED required behavior** | Related Case Studies are resolved from the Case Study's optional primary-Service relationship. | Preserves the one-Service-to-many-Case-Studies MVP relationship without duplicating relationships on Service records. |
 | **PROPOSED optional** | SEO title and description overrides; use title and summary when absent. | Supports page-specific metadata without making extra editorial fields mandatory. |
@@ -183,7 +183,8 @@ This architecture records the approved technical design only. It does **not** cr
 | `title` | Public and admin-facing Service name. | **CONFIRMED** |
 | `slug` | Unique, stable public URL segment for `/services/[slug]`. | **CONFIRMED** |
 | `summary` | Concise listing/card and default SEO-description source. | **CONFIRMED** |
-| `description` | Main Service detail content. | **CONFIRMED** |
+| `client_commitment` | Optional Client Commitment copy; omitted publicly when null. The former required `description` column was renamed to preserve existing content without retaining an overlapping field. Migrated content requires editorial review. | **CONFIRMED IMPLEMENTED 2026-08-29** |
+| `quality_assurance` | Optional Quality Assurance copy; omitted publicly when null. | **CONFIRMED IMPLEMENTED 2026-08-29** |
 | `status` | `draft`, `published`, or proposed `archived`; only `published` is public. | **CONFIRMED** for draft/published; **PROPOSED** for archived |
 | `sort_order` | Deterministic listing order. | **CONFIRMED** |
 | `is_featured` | Optional Home selection. | **CONFIRMED** |
@@ -326,6 +327,8 @@ This architecture records the approved technical design only. It does **not** cr
 | 3 | `20260820000300_enquiries.sql` | Private `enquiries`, approved status values, integrity checks, index, and timestamp trigger. |
 | 4 | `20260820000400_security_and_storage.sql` | RLS, explicit table grants, published-content policies, private-enquiry policies, private `content-media` bucket, and administrator-only Storage policy. |
 | 5 | `20260823000100_allow_anon_admin_helper_for_public_rls.sql` | Allows anonymous public-read policies to evaluate the private Administrator helper without exposing membership data. |
+| 6 | `20260824000100_team_members.sql` | Adds Team/Partner profiles, validation, published ordering, timestamp trigger, grants, and published/admin RLS policies. |
+| 7 | `20260829000100_service_content_structure.sql` | Approved optional Service sections, repeatable `service_approach_items` / `service_offerings`, indexes, timestamp triggers, transactional replacement function, grants, and published-parent/admin RLS. |
 
 - **CONFIRMED IMPLEMENTED IN MIGRATIONS:** direct anonymous access is limited to published Services and Case Studies; there is no anonymous Enquiry policy. Authenticated non-administrators can only read their own administrator-membership row and published content.
 - **CONFIRMED IMPLEMENTED IN APPLICATION BOUNDARIES:** the service-role client is server-only and reserved for later validated enquiry insertion and verified signed-media URLs. Ordinary content mutations are intended to use the cookie session and RLS, not the service role.
@@ -335,7 +338,7 @@ This architecture records the approved technical design only. It does **not** cr
 
 - **DEFERRED:** no public enquiry insert is implemented until privacy/consent/retention/deletion and spam decisions are approved.
 - **DEFERRED:** the Storage bucket has no final MIME, size, dimension, transformation, or signed-URL-lifetime configuration because those inputs remain unapproved. No UI can upload to it in this phase.
-- **CONFIRMED IMPLEMENTED:** no public route consumes database content and no mock fixture was deleted. Phase 6 adds only the protected Administrator login/session boundary; it does not activate CMS data or public dynamic content.
+- **HISTORICAL PHASE-6 BOUNDARY:** no public route consumed database content at that point. The 2026-08-29 approved Service extension now connects only Home Services, the Service listing, and Service details to published database records; other mock-driven public content remains unchanged.
 
 ## Phase 6 — Authentication and security implementation
 
@@ -349,6 +352,14 @@ This architecture records the approved technical design only. It does **not** cr
 ## Phase 7 — CMS data-access implementation
 
 - **CONFIRMED IMPLEMENTED:** administrator-only server actions create/update Services and Case Studies with the migration-defined fields used by the MVP CMS: required editorial content, slug, draft/published state, listing order, featured selection, optional SEO overrides, and Case Study's optional single `service_id`.
+
+### Approved Service content-model extension — 2026-08-29
+
+- **CLIENT CONFIRMED:** each top-level Service contains title, summary, ordered Approach items, ordered internal Service Offerings, and optional Client Commitment / Quality Assurance copy. Offerings are children of one Service, not separate top-level Services.
+- `service_approach_items` and `service_offerings` each own `id`, required `service_id`, title, description, non-negative `display_order`, and timestamps. Both use `ON DELETE CASCADE`, ordering indexes, and the shared updated-at trigger.
+- Anonymous/authenticated public reads are permitted only when the parent Service is published. Authenticated writes require `private.is_admin()`; the replacement RPC is authenticated-only, security-invoker, and therefore keeps RLS active.
+- The CMS validates repeatable items server-side and supports add, edit, remove, explicit order, move up/down, and one Save action. Empty optional top-level fields are stored as null and omitted from public output.
+- `supabase/dev-samples/services.sql` is a manual, idempotent development fixture containing five clearly marked `sample-*` records with 2–5 Approach and 2–6 Offering items, mixed optional fields, draft/published state, and one test image path. Automatic seeding remains disabled; replace/remove these records before client content entry.
 - **CONFIRMED IMPLEMENTED:** enquiry actions can update only the approved status and closure timestamp. They do not create enquiries, add notes/assignments, or expose data to public users.
 - **CONFIRMED IMPLEMENTED:** all CMS reads/mutations use the session/RLS client after `requireAdministrator()`; the service-role client remains unused by CMS work. Database constraints and RLS remain the final enforcement layer once migrations are applied.
 - **DEFERRED:** primary-image path/alt-text fields are intentionally absent from CMS forms until the approved media workflow. Deletion is intentionally absent until the archive-versus-hard-delete policy is decided. Privacy/consent/retention/deletion and spam decisions still block public persistent enquiry submission.
@@ -361,4 +372,15 @@ This architecture records the approved technical design only. It does **not** cr
 - **CONFIRMED LIVE:** anonymous callers read published Services and Case Studies only. Draft content is filtered; Enquiries and Administrator membership are not readable; content writes fail. Authenticated non-members cannot read draft/admin/enquiry data or perform protected writes.
 - **CONFIRMED LIVE:** an ephemeral provisioned Administrator exercised Service and Case Study create/edit/publish/order/feature/relationship operations, Enquiry read/status transitions, constraint validation, and private Storage access under RLS. The account was deleted after verification.
 - **CONFIRMED LIVE:** public signup is rejected while provisioned email/password identities can sign in. A permanent development Administrator still requires a trusted operator to create an Auth identity and add its UUID to `admin_users`; no password is stored in code, migrations, documentation, or Git.
-- **CONFIRMED LIVE:** `.env.local` contains only CLI-issued local values and is ignored by Git. The service-role key remains server-only. Public routes remain intentionally mock-driven.
+- **CONFIRMED LIVE:** `.env.local` contains only CLI-issued local values and is ignored by Git. The service-role key remains server-only. Service public routes are now database-driven; unrelated public mock content remains intentionally unchanged.
+
+## Pre-Phase-8 requirement change — Team / Partners
+
+- `team_members` is a dedicated public-content entity and is never derived from `admin_users`. Required fields are `name`, `title`, `display_order`, and `status`; `bio`, `image_path`, `linkedin_url`, `email`, and `phone` are nullable.
+- The existing `content_status` enum supplies draft/published visibility. Public/anonymous reads return published rows only; authenticated Administrators may create, read, update, publish/unpublish, and delete through `private.is_admin()` policies.
+- Published listings order by `display_order ASC, name ASC`. `updated_at` uses the existing trigger function. No slug, individual route, role model, or extra relationship is required.
+- Profile images remain in the private `content-media` bucket at `team-members/<member-id>/profile/<filename>`. Administrator uploads use the existing authenticated Storage RLS policy. Public pages query published records first, then use the existing server-only signing boundary; they never make the bucket public.
+- Application validation accepts JPEG, PNG, or WebP images up to 5 MiB. A record can exist without an image. Changing/removing/deleting a profile cleans up the prior object where applicable.
+- LinkedIn, email, and phone are optional. Empty strings are normalized to null and missing values produce no public action.
+- **CONFIRMED LIVE:** migration 6 applied successfully. Catalog inspection and database lint verified constraints, index, trigger, grants, and RLS. Anonymous/non-admin callers see published rows only and cannot mutate; Administrators can create, edit, publish/unpublish, order, and delete.
+- **CONFIRMED LIVE:** Administrator upload, replacement, removal, signed delivery, and delete cleanup succeeded in the private bucket. Anonymous direct reads and non-admin uploads failed as intended.

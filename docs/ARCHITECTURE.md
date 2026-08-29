@@ -43,8 +43,8 @@ The application uses the Next.js App Router at the repository root. The present 
 
 ## Phase 2B information-architecture impact
 
-- **CONFIRMED public route map:** `/`, `/about`, `/services`, `/services/[slug]`, `/projects`, `/projects/[slug]`, and `/contact`.
-- **CONFIRMED admin route map:** `/admin`, `/admin/services`, `/admin/projects`, and `/admin/enquiries`. The admin area is protected and separate from public content navigation.
+- **CONFIRMED public route map:** `/`, `/about`, `/services`, `/services/[slug]`, `/projects`, `/projects/[slug]`, `/team`, and `/contact`.
+- **CONFIRMED admin route map:** `/admin`, `/admin/services`, `/admin/projects`, `/admin/team`, and `/admin/enquiries`. The admin area is protected and separate from public content navigation.
 - **CONFIRMED route behavior:** Public detail routes resolve published content only and return not-found for absent/unpublished slugs. Public listings and admin lists need explicit empty states.
 - **PROPOSED route behavior:** Admin create/edit detail views will be nested below their respective confirmed section when implementation is designed; no route naming convention is selected yet.
 - **TO BE CONFIRMED:** Authentication entry route, admin role model, nested create/edit URLs, redirect policy for changed slugs, filtering/pagination URLs, and the exact caching/data-fetching design.
@@ -105,6 +105,12 @@ The application uses the Next.js App Router at the repository root. The present 
 - **CONFIRMED IMPLEMENTED:** `app/_lib/admin/data.ts` is a server-only CMS read boundary. Every query calls `requireAdministrator()` before using the cookie-oriented RLS client. Each create/update/status Server Action repeats the authorization check before mutation.
 - **CONFIRMED IMPLEMENTED:** nested admin routes are `/admin/services/new`, `/admin/services/[id]`, `/admin/projects/new`, `/admin/projects/[id]`, and `/admin/enquiries/[id]`. These are protected operational routes, not new primary admin navigation areas.
 - **CONFIRMED IMPLEMENTED:** Services and Case Studies use separate forms and mutation actions. The Case Study form can optionally choose one existing Service; Enquiries expose only private inspection and the approved `New` / `In review` / `Closed` update.
+
+### 2026-08-29 approved Service extension
+
+- **CONFIRMED IMPLEMENTED:** a Service owns zero or more ordered `service_approach_items` and `service_offerings`; these are dedicated children, not fixed columns, separate top-level Services, or generic builder blocks.
+- **CONFIRMED IMPLEMENTED:** Client Commitment and Quality Assurance are nullable Service fields. Public components conditionally render them and query only published parent/child content.
+- **CONFIRMED IMPLEMENTED:** administrator saves use server validation plus a security-invoker transactional child-replacement function under existing RLS. The public Service list, featured Home section, and detail route now use the published Service data boundary solely to verify this approved model.
 - **CONFIRMED IMPLEMENTED:** a shared protected loading state, error state, explicit empty states, generic data-unavailable messages, keyboard-labelled forms, and visible native/design-system focus styles support the administrator experience.
 - **DEFERRED:** no delete action is exposed because archive-versus-hard-delete remains unresolved. No media/UI Storage call, public content query replacement, persistent public enquiry route, or service-role CMS mutation exists.
 
@@ -113,4 +119,12 @@ The application uses the Next.js App Router at the repository root. The present 
 - **CONFIRMED LIVE:** the existing local Supabase architecture is active. Clean migration replay, schema lint, REST/RLS boundary tests, Auth tests, private Storage tests, and Administrator CMS data operations succeeded.
 - **CORRECTED:** a fifth forward migration grants `anon` only the helper execution required by the existing published-content policies. This fixes public published reads without exposing drafts, memberships, Enquiries, or private Storage.
 - **CORRECTED:** global signup remains disabled while the email provider is enabled for trusted pre-provisioned identities. The absent, unapproved seed step is disabled.
-- **PENDING MANUAL INPUT:** create the permanent local development Auth identity with a user-chosen password, then add its UUID to `admin_users`. Phase 8 must not begin until this final provisioning/login check is complete.
+- **CONFIRMED LIVE:** the permanent local development Auth identity and matching `admin_users` membership are provisioned and email/password authentication was verified.
+
+## Pre-Phase-8 Team / Partners addition
+
+- `/team` and the Home Team section are Server Component compositions backed only by published `team_members` rows. A shared profile-card/grid presentation renders signed private-media URLs and optional contact actions.
+- `/admin/team`, `/admin/team/new`, and `/admin/team/[id]` follow the existing protected route, server-action, data-boundary, validation, empty/error-state, and RLS patterns.
+- `team_members` is public editorial content, not identity or authorization data. `admin_users` remains the sole Administrator membership boundary.
+- Profile-image upload/change/remove stays server-side and uses the existing private `content-media` bucket. No browser service-role access, second storage system, new authentication mechanism, or individual member-detail route is introduced.
+- **CONFIRMED IMPLEMENTED:** the migration, typed data boundaries, public Home/Team rendering, protected CMS routes/actions, signed image delivery, optional icon actions, and image lifecycle are implemented and live-verified locally.
