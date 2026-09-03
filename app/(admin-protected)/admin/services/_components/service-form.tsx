@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useActionState, useState } from "react";
 
 import type { ServiceEditorItem, ServiceFormState } from "@/app/(admin-protected)/admin/services/actions";
@@ -24,6 +25,8 @@ export type ServiceValues = {
   seoDescription: string;
   approachItems: ServiceEditorItem[];
   offeringItems: ServiceEditorItem[];
+  primaryImageAlt: string;
+  currentImageUrl?: string | null;
 };
 
 type ServiceFormProps = {
@@ -103,6 +106,16 @@ export function ServiceForm({ action, initialValues, submitLabel }: ServiceFormP
         <FormField id="service-slug" label="URL slug" required hint="Lowercase words separated by hyphens." error={state.errors?.slug}><Input id="service-slug" name="slug" defaultValue={initialValues.slug} aria-invalid={Boolean(state.errors?.slug)} /></FormField>
       </div>
       <FormField id="service-summary" label="Summary" required hint="Used on listings and at the top of the Service detail page." error={state.errors?.summary}><Textarea id="service-summary" name="summary" defaultValue={initialValues.summary} className="min-h-28" aria-invalid={Boolean(state.errors?.summary)} /></FormField>
+      <fieldset className="rounded-xl border border-border bg-surface-subtle p-5">
+        <legend className="px-2 font-serif text-2xl font-bold text-primary">Primary image</legend>
+        <FormField id="service-primary-image" label={initialValues.currentImageUrl ? "Replace image" : "Upload image"} hint="Optional. JPEG, PNG, or WebP; maximum 5 MiB." error={state.errors?.primaryImage}>
+          <Input id="service-primary-image" name="primaryImage" type="file" accept="image/jpeg,image/png,image/webp" aria-invalid={Boolean(state.errors?.primaryImage)} />
+        </FormField>
+        <FormField id="service-primary-image-alt" label="Image alternative text" required={Boolean(initialValues.currentImageUrl)} hint="Required whenever an image is saved. Describe its useful visual content." error={state.errors?.primaryImageAlt}>
+          <Input id="service-primary-image-alt" name="primaryImageAlt" defaultValue={initialValues.primaryImageAlt} aria-invalid={Boolean(state.errors?.primaryImageAlt)} />
+        </FormField>
+        {initialValues.currentImageUrl ? <div className="mt-5 flex flex-wrap items-start gap-5"><Image src={initialValues.currentImageUrl} alt={initialValues.primaryImageAlt} width={240} height={160} unoptimized className="h-40 w-60 rounded-lg object-cover" /><label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-primary"><input name="removePrimaryImage" type="checkbox" className="size-5 accent-brand-700" />Remove the current image</label></div> : null}
+      </fieldset>
       <RepeatableItemsEditor heading="Our Approach" addLabel="Add Approach" fieldName="approachItems" items={approachItems} setItems={setApproachItems} error={state.errors?.approachItems} />
       <RepeatableItemsEditor heading="Our Services" addLabel="Add Service offering" fieldName="offeringItems" items={offeringItems} setItems={setOfferingItems} error={state.errors?.offeringItems} />
       <FormField id="service-client-commitment" label="Client Commitment" hint="Optional. Leave empty to omit this section from the public page."><Textarea id="service-client-commitment" name="clientCommitment" defaultValue={initialValues.clientCommitment} /></FormField>

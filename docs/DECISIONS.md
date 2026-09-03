@@ -149,3 +149,35 @@ Record material architectural, product, design, data, security, and dependency d
 - **Decision:** Replace the legacy enquiry field shape with the exact client-approved Contact fields and enable validated private insertion through the pre-designed server-only boundary. Add a minimal `clients` collection and protected logo CMS using the existing private Storage/RLS architecture.
 - **Rationale:** The final Contact requirements cannot be represented cleanly by the old combined name/organisation/message model. Client logos are ordered public content and need editorial visibility independent of code, while no richer Client profile is approved.
 - **Consequences:** Contact requires First Name, Last Name, Email Address, Title, and Company; Business Phone, Questions/Comments, and Country are optional. Historical enquiries are preserved with explicit legacy markers. Home renders only published ordered logos with accessible names. Production privacy/retention wording and spam controls remain launch decisions; no extra fields or next-phase work were added.
+
+## 2026-09-03 — Complete Phase 8 primary-image management
+
+- **Decision:** Complete the already-designed single primary-image workflow for Services and Case Studies without adding a media entity or changing their schemas. Reuse the private `content-media` bucket, authenticated Administrator Storage policy, database path references, server-only signing boundary, and the existing Team/Client validation conventions.
+- **Rationale:** The Phase 4 schema and RLS already express the approved zero-or-one relationship. A generic asset library, public bucket, or binary column would add unapproved scope and weaken the direct ownership/lifecycle model.
+- **Consequences:** Administrators can upload, preview, replace, remove, and edit required alt text. New objects are uniquely owned beneath the content ID; failed writes are cleaned up and successful changes delete only superseded objects. Published repositories return one-hour signed URLs after published-only queries. The existing 5 MiB JPEG/PNG/WebP rule is a **PROPOSED technical safeguard**, not a final client business limit; dimensions, transformations, retention reconciliation, and asset rights remain **TO BE CONFIRMED**.
+- **Boundary:** The database-backed Service pages continue to render their primary media. Case Study signing is ready at the repository boundary, but replacing its intentionally mock-driven public listing/detail pages is Phase 9 and was not started.
+
+## 2026-09-03 — Complete Phase 9 dynamic public Services and Case Studies
+
+- **Decision:** Replace the final public Case Study fixtures with the existing server-only Supabase repository, retain the already-dynamic Service paths, and add only the approved published relationship reads, feature selection, states, and signed media mapping.
+- **Rationale:** Phase 7 already owns editing, Phase 8 already owns media, and the Phase 4 schema/RLS already owns publication and relationships. Server Components and explicit published filters provide the smallest secure bridge from CMS records to the approved UI.
+- **Consequences:** Home, both listings, and both detail patterns are database-driven. Admin order and feature flags control public presentation; unknown/draft slugs return HTTP 404; a draft related Service cannot leak through a published Case Study. The mock module is removed, while manual idempotent sample SQL provides removable local viewing data.
+- **Boundary:** No migration, new content field, public client query, CMS change, redesigned component system, filter/search, gallery, redirect system, or Phase 10 functionality was added.
+
+## 2026-09-03 — Use reachable local Supabase ports on Windows
+
+- **Decision:** Change only the checked-in local Supabase CLI ports from `5432x` to `5522x` and align the ignored `.env.local` API URL.
+- **Rationale:** Windows reserves the range containing `54320`–`54324` on the development machine, preventing Docker from publishing the database/API ports. The resulting unavailable local backend caused every dynamic public query to fail.
+- **Consequences:** Local API, database, shadow database, Studio, mail, pooler, and vector ports use their corresponding `5522x` values. This is local development configuration only; it changes no remote/production URL, credential, schema, RLS policy, or application data flow.
+
+## 2026-09-03 — Preserve approved deletion boundaries before Phase 10
+
+- **Decision:** Retain confirmed hard deletion only for Team and Clients, with mandatory confirmation and record-scoped private-media cleanup. Do not add Service, Case Study, or Enquiry delete controls during the corrective CRUD audit.
+- **Rationale:** Team and Client deletion is already explicitly implemented and documented. Service/Case Study archive-versus-hard-delete remains unresolved, while Enquiry deletion depends on unapproved legal retention, anonymisation, and authority rules. Database foreign keys make a possible Service deletion structurally predictable but cannot decide the business policy.
+- **Consequences:** Team/Client deletion now warns about Storage cleanup failures and refuses to remove a path outside the deleted record's ownership prefix. Services and Case Studies can be unpublished safely while deletion remains **TO BE CONFIRMED**. Enquiries retain the status-only review workflow and no database delete permission. No schema, RLS, new archive model, or Phase 10 functionality is introduced.
+
+## 2026-09-03 — Client resolves CMS deletion as permanent full CRUD
+
+- **Decision:** Supersede the preceding deletion deferral and provide confirmed permanent deletion from every managed-content list: Services, Case Studies, Team, Clients, and Enquiries.
+- **Rationale:** The client explicitly requires complete Create → Read → Update → Delete behavior and a list-level Delete icon with confirmation, rather than making deletion dependent on opening the editor.
+- **Consequences:** Service deletion uses existing child cascades and preserves related Case Studies by nulling their Service relationship. Image-bearing records clean only record-owned paths. Enquiry deletion gains a narrow Administrator-only RLS policy through migration 10. All actions recheck Administrator access and confirmation server-side, refresh affected routes, and return success feedback. Production enquiry retention timing and legal/privacy procedure remain separate launch decisions.

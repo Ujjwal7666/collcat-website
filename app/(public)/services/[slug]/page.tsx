@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { CTASection } from "@/app/_components/cta-section";
 import { Hero } from "@/app/_components/hero";
 import { MediaFrame } from "@/app/_components/media-frame";
+import { ProjectGrid } from "@/app/_components/project-grid";
 import { Section } from "@/app/_components/section";
 import { SectionHeading } from "@/app/_components/section-heading";
 import { getPublishedService } from "@/app/_lib/content/published-content";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: ServiceDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const service = await getPublishedService(slug);
-  if (!service) return { title: "Service not found" };
+  if (!service) notFound();
   return { title: service.seo_title ?? service.title, description: service.seo_description ?? service.summary };
 }
 
@@ -76,6 +77,12 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
       ) : null}
       {service.quality_assurance ? (
         <Section tone="subtle"><div className="max-w-[720px]"><SectionHeading eyebrow="Quality Assurance" title="Quality is built into how the work is delivered." /><p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-secondary">{service.quality_assurance}</p></div></Section>
+      ) : null}
+      {service.relatedCaseStudies.length ? (
+        <Section>
+          <SectionHeading eyebrow="Related Case Studies" title="See this capability in context." description="Published completed-work stories linked to this Service." />
+          <div className="mt-10"><ProjectGrid caseStudies={service.relatedCaseStudies} /></div>
+        </Section>
       ) : null}
       <CTASection title="Have a related question?" description="Tell Collcat what you are working through, and we can help identify the right starting point." actionLabel="Contact Collcat" actionHref="/contact" />
     </>

@@ -1,9 +1,15 @@
-import type { MockCaseStudy } from "@/app/(public)/_lib/mock-content";
 import { EmptyState } from "@/app/_components/empty-state";
 import { ProjectCard } from "@/app/_components/project-card";
 
 type ProjectGridProps = {
-  caseStudies: MockCaseStudy[];
+  caseStudies: Array<{
+    slug: string;
+    title: string;
+    summary: string;
+    imageUrl?: string | null;
+    primary_image_alt?: string | null;
+    relatedService?: { title: string } | null;
+  }>;
 };
 
 export function ProjectGrid({ caseStudies }: ProjectGridProps) {
@@ -19,7 +25,9 @@ export function ProjectGrid({ caseStudies }: ProjectGridProps) {
           title={caseStudy.title}
           summary={caseStudy.summary}
           href={`/projects/${caseStudy.slug}`}
-          serviceName={caseStudy.relatedServiceName}
+          serviceName={caseStudy.relatedService?.title}
+          imageSrc={caseStudy.imageUrl ?? undefined}
+          imageAlt={caseStudy.primary_image_alt ?? ""}
         />
       ))}
     </div>

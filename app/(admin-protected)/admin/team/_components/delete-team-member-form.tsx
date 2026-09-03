@@ -21,7 +21,10 @@ export function DeleteTeamMemberForm({ id, name }: { id: string; name: string })
         I understand this cannot be undone.
       </label>
       {state.error ? <div className="mt-4"><FeedbackMessage tone="error" title="Delete unavailable">{state.error}</FeedbackMessage></div> : null}
-      <Button type="submit" variant="destructive" disabled={pending} className="mt-4">{pending ? "Deleting…" : "Delete team member"}</Button>
+      {state.warning ? <div className="mt-4"><FeedbackMessage tone="warning" title="Deleted with cleanup warning">{state.warning}</FeedbackMessage></div> : null}
+      {state.deleted
+        ? <Button href="/admin/team" variant="secondary" className="mt-4">Return to Team</Button>
+        : <Button type="submit" variant="destructive" disabled={pending} className="mt-4">{pending ? "Deleting…" : "Delete team member"}</Button>}
     </form>
   );
 }

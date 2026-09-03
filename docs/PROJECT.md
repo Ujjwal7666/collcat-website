@@ -2,15 +2,15 @@
 
 ## Status
 
-**Current phase:** Phase 7 complete — Admin CMS
+**Current phase:** Phase 9 complete — Dynamic Public Website
 
-**Backend activation:** Complete. Local Supabase, migrations, RLS, Auth, Storage, Next.js connectivity, Administrator provisioning, and CMS operations were verified on 2026-08-23. Phase 8 has not started.
+**Backend activation:** Complete. Local Supabase, migrations, RLS, Auth, Storage, Next.js connectivity, Administrator provisioning, CMS operations, primary-media management, and published public Services/Case Studies were verified through Phase 9.
 
 **Pre-Phase-8 requirement change:** Team/Partner profiles are now confirmed. Published profiles are database-driven on Home and `/team`; authorized administrators manage the separate `team_members` collection at `/admin/team`, including private Supabase Storage profile photos. This requirement does not make public team members CMS administrators and does not begin Phase 8.
 
-**Pre-Phase-8 Service requirement change (completed 2026-08-29):** the client confirmed the final Service content structure. Repeatable Approach and internal Offering items, optional Client Commitment / Quality Assurance, CMS management, scoped published rendering, and removable local samples are implemented and validated. Phase 8 remains not started.
+**Pre-Phase-8 Service requirement change (completed 2026-08-29):** the client confirmed the final Service content structure. Repeatable Approach and internal Offering items, optional Client Commitment / Quality Assurance, CMS management, scoped published rendering, and removable local samples are implemented and validated. This milestone preceded the now-completed Phase 8.
 
-**Pre-Phase-8 Contact/Clients change (completed 2026-08-29):** Contact uses the final approved eight-field set with validated private storage and admin review. A separate administrator-managed Clients collection supplies ordered published logos to Home through private signed Storage delivery. No Client detail/content features were added, and Phase 8 remains not started.
+**Pre-Phase-8 Contact/Clients change (completed 2026-08-29):** Contact uses the final approved eight-field set with validated private storage and admin review. A separate administrator-managed Clients collection supplies ordered published logos to Home through private signed Storage delivery. No Client detail/content features were added; this milestone preceded the now-completed Phase 8.
 
 This repository is the independent implementation of the new Collcat website. The existing public website is reference-only for the company's branding, logo, visual identity, content direction, and general structure. Its source code, implementation, architecture, and deployment are out of scope.
 
@@ -281,3 +281,18 @@ The Phase 1 proposed sitemap has been superseded by the Phase 2A confirmed prote
 - `docs/PAGE-SPECIFICATION.md`: Phase 2D page hierarchy and cross-page state specification.
 - `docs/COMPONENT-UI-ARCHITECTURE.md`: Phase 2E reusable UI and rendering-boundary specification.
 - `docs/PHASE-2-APPROVAL.md`: Phase 2 final review, decision classification, blockers, and Phase 3 scope boundary.
+
+## Current implementation status — 2026-09-03
+
+- **Phase 8 Media / Image Management is complete.** Services and Case Studies use their existing optional primary-image path/alt columns, private Supabase Storage, protected CMS upload/replace/remove controls, and signed server-side retrieval.
+- No Phase 8 database migration was required. The existing bucket, RLS policies, content constraints, and service-role signing boundary were retained and live-verified.
+- Phase 8 completed the private primary-media lifecycle and signed delivery boundary that Phase 9 now consumes.
+
+## Phase 9 dynamic public status — completed 2026-09-03
+
+- Home featured Services and Case Studies, `/services`, `/services/[slug]`, `/projects`, and `/projects/[slug]` now resolve published CMS data through the server-only published-content repository. The temporary public mock module has been removed.
+- Listings use `sort_order`, Home uses `is_featured`, detail routes use published slugs, and unknown or unpublished slugs return the shared public HTTP 404 state. Listings retain truthful empty states and structure-matched loading UI.
+- Primary images keep the Phase 8 private-path/signed-URL flow. Case Studies expose their optional published related Service; Service details expose ordered published Case Studies related through `case_studies.service_id`.
+- Five idempotent, removable development Services and five fictional development Case Studies support local visual testing. One record of each type remains draft for visibility testing. They are not production content and must be replaced or removed before approved client publication.
+- Phase 10 has not started.
+- **Local development note:** the checked-in Supabase CLI configuration uses `5522x` ports because Windows reserves the former default `5432x` range on the development machine. `.env.local` points to `http://127.0.0.1:55221` and remains ignored.

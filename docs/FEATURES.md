@@ -218,3 +218,54 @@ This is a feature-level decision record; the conceptual fields and Phase 4 techn
 - **CONFIRMED IMPLEMENTED 2026-08-29:** Clients have protected list/create/edit/delete routes, publication/order controls, private logo lifecycle, published-only signed Home rendering, and a public empty state. No detail routes or additional Client content exist.
 - **TO BE CONFIRMED:** archive versus hard-delete policy before any destructive control is added; media validation and rights before primary-image controls are added.
 - **DEFERRED:** CMS media upload, galleries, public dynamic rendering, enquiry intake, notifications, CRM features, and all advanced roles.
+
+## Phase 8 media feature status — completed 2026-09-03
+
+- **CONFIRMED IMPLEMENTED:** protected Service and Case Study forms support one optional primary image, required alt text when an image exists, current-image preview, replacement, and removal.
+- **CONFIRMED IMPLEMENTED:** uploads are server-validated and administrator-authorized, stored privately, referenced by path in PostgreSQL, and never exposed as permanent public URLs. Public delivery is signed server-side only after a published-content query.
+- **CONFIRMED IMPLEMENTED:** upload/database failures clean newly created objects; replacement/removal targets only the previous path belonging to that record. Image absence never blocks draft or publication.
+- **PROPOSED:** JPEG, PNG, WebP and 5 MiB are current technical safeguards pending final media rules. Exact dimensions, optimisation, retention/reconciliation, and rights/confidentiality approval remain **TO BE CONFIRMED**.
+- **EXCLUDED/FUTURE:** galleries, multiple-image relationships, shared media search/library, focal points, documents/video, automated transformations, and Case Study public dynamic integration.
+
+## Phase 9 dynamic public feature status — completed 2026-09-03
+
+- **CONFIRMED IMPLEMENTED:** published, ordered Services and Case Studies drive Home feature regions, listing pages, and reusable slug detail pages. Draft/archived records never appear and cannot resolve publicly.
+- **CONFIRMED IMPLEMENTED:** Service and Case Study cards use stored summaries and signed primary images; detail pages use metadata overrides/fallbacks, accessible images, optional sections, breadcrumbs, and existing CTA treatments.
+- **CONFIRMED IMPLEMENTED:** Case Study details link an optional published related Service. Service details show ordered published related Case Studies and omit the region when empty.
+- **CONFIRMED IMPLEMENTED:** listing empty states, listing loading placeholders, recoverable public query errors, and HTTP 404 states exist without fabricated content.
+- **REMOVED:** the Phase 3 temporary Service/Case Study public mock module. Manual local `sample-*` database records replace it for development viewing and remain explicitly removable.
+- **EXCLUDED/FUTURE:** filters, search, pagination, multiple Service relationships, galleries, changed-slug redirects, revisions, scheduling, analytics, and Phase 10 work.
+
+## Pre-Phase-10 CMS CRUD and deletion-safety audit — 2026-09-03
+
+| Entity | Create | Read | Update | Delete | Current / recommended behavior |
+| --- | --- | --- | --- | --- | --- |
+| Services | Yes | Yes | Yes | Not exposed | Keep draft/unpublish available. Hard-delete versus archive is **TO BE CONFIRMED** because deletion would cascade Approach/Offering items, detach related Case Studies, and require primary-image cleanup. |
+| Service Approach items | Yes, in Service editor | Yes | Yes/reorder | Yes, on Save | Replace the owning Service's ordered collection transactionally; these are dependent content, not independent top-level records. |
+| Service Offering items | Yes, in Service editor | Yes | Yes/reorder | Yes, on Save | Replace the owning Service's ordered collection transactionally; these are dependent content, not independent top-level records. |
+| Case Studies / Projects | Yes | Yes | Yes | Not exposed | Keep draft/unpublish available. Hard-delete versus archive and primary-image cleanup are **TO BE CONFIRMED**. |
+| Team | Yes | Yes | Yes | Yes | Confirmed permanent delete. Delete the row first, then remove only media owned by `team-members/<id>/profile/`; report cleanup failure without risking another record's object. |
+| Clients | Yes | Yes | Yes | Yes | Confirmed permanent delete. Delete the row first, then remove only media owned by `clients/<id>/logo/`; report cleanup failure without risking another record's object. |
+| Enquiries | Public validated submission | Admin list/detail | Status only | No | Keep deletion unavailable until retention, anonymisation, deletion authority, and legal/privacy requirements are approved. Closing is workflow state, not deletion. |
+
+- Every admin read and mutation remains behind Administrator route/action checks and RLS. Confirmation is mandatory for the two permanent-delete controls.
+- Deleting Team or Client content immediately removes it from public queries after route revalidation. Database deletion is not rolled back if subsequent private-Storage cleanup fails; the CMS reports the possible orphan for later reconciliation.
+- Services and Case Studies deliberately remain without a destructive control. The database relationship is already safe (`Service` children cascade; `Case Study.service_id` becomes null), but that technical behavior does not resolve the editorial deletion policy.
+- No other admin-managed content collection exists. `admin_users` is authorization membership, not CMS content, and is outside this CRUD matrix.
+
+### Client-resolved CRUD correction
+
+The later client instruction requiring actual deletion supersedes the earlier Service/Case Study/Enquiry deferral above.
+
+| Entity | Create | Read | Update | Delete |
+| --- | --- | --- | --- | --- |
+| Services | Yes | Yes | Yes | Yes, confirmed from list |
+| Service Approach / Offering items | Yes | Yes | Yes/reorder | Yes through Service editing or parent cascade |
+| Case Studies / Projects | Yes | Yes | Yes | Yes, confirmed from list |
+| Team | Yes | Yes | Yes | Yes, confirmed from list |
+| Clients | Yes | Yes | Yes | Yes, confirmed from list |
+| Enquiries | Public intake | Admin list/detail | Status update | Yes, confirmed from list |
+
+- Every admin list places a visible Delete icon/action beside Edit or Inspect. A modal confirmation separates opening the destructive action from submitting it, and every Server Action independently verifies the confirmation and Administrator authorization.
+- Successful deletion returns to the refreshed list with success feedback. Published records disappear from public queries through database deletion and route revalidation.
+- Permanent Enquiry deletion is now client-approved CMS behavior. This resolves CMS deletion authority, but the production retention duration, privacy wording, request-verification procedure, and anonymisation requirements remain **TO BE CONFIRMED**.

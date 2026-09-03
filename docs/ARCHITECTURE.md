@@ -134,4 +134,21 @@ The application uses the Next.js App Router at the repository root. The present 
 - The Contact form is a focused Client Component for immediate validation and feedback; its Server Action repeats validation and inserts through the existing isolated service-role client. That role has only a column-limited Enquiry `INSERT` grant. Public callers never receive the key or direct table access.
 - `clients` is a dedicated content entity with name, private logo path, display order, publication status, and timestamps only. `/admin/clients` follows the Team route/action/data patterns and rechecks administrator membership at every read/mutation.
 - Client logo upload/change/remove/delete uses authenticated Storage RLS under `clients/<id>/logo/<filename>`. Public Home queries published rows first and signs private objects server-side. Names are used for accessible alternatives but not visible logo captions.
-- No Client detail route, description, external URL, testimonial, Case Study relationship, second bucket/backend, or general media library was introduced. Phase 8 remains unstarted.
+- No Client detail route, description, external URL, testimonial, Case Study relationship, second bucket/backend, or general media library was introduced. This was a pre-Phase-8 milestone.
+
+## Phase 8 — Media / Image Management (completed 2026-09-03)
+
+- Service and Case Study create/edit actions now own the complete optional-primary-image lifecycle through the existing authenticated Supabase SSR client and private `content-media` bucket. Paths follow `services/<id>/primary/<uuid>.<ext>` and `case-studies/<id>/primary/<uuid>.<ext>`; PostgreSQL stores only the path and alt text.
+- The protected forms support upload, signed preview, replacement, removal, and accessible validation feedback. A new file is uploaded before its database reference is changed; failed database writes remove the new object, and a successful replacement/removal deletes only the former path.
+- Published-content queries confirm publication through RLS before the server-only signing boundary creates a one-hour URL. Service pages already consume this data. The Case Study repository now returns the same signed image shape, while its still-mock public pages remain deliberately unchanged until Phase 9.
+- `next/image` accepts only the configured Supabase signed-object path. Private/local-IP image optimisation is enabled only when the configured Supabase host is `localhost` or `127.0.0.1`; production hosts do not inherit that allowance.
+- No media table, gallery, picker/library, transformation service, binary database storage, public bucket, new dependency, or new service-role browser path was added.
+
+## Phase 9 — Dynamic Public Website (completed 2026-09-03)
+
+- `app/_lib/content/published-content.ts` is the sole public Service/Case Study data boundary. Every listing, detail, feature, and relationship query explicitly filters `status = 'published'` even when an administrator happens to browse the public site with an authenticated cookie.
+- Home filters the already ordered published results by `is_featured`. `/services` and `/projects` render complete published lists in `sort_order`, then title order. Detail routes resolve one published slug or call the shared public not-found boundary.
+- Case Study cards/details use the optional one-Service relationship only when the related Service is itself published. Service details query the reverse direction from `case_studies.service_id` and omit the region when no published related record exists.
+- Media signing occurs only after the associated published record is returned. Signed URLs and alt text are mapped into the existing `MediaFrame`, Service card, and Project card components.
+- Listing-only route groups isolate loading placeholders from detail routes so unknown/unpublished slugs return HTTP 404 rather than a streamed not-found body with status 200. A shared public error boundary provides retry behavior without exposing query details.
+- No client-side database access, schema/RLS change, CMS redesign, filter, search, pagination, gallery, or Phase 10 work was introduced.

@@ -108,6 +108,31 @@
 - **COMPLETED 2026-08-29:** migrated the exact approved Contact fields, enabled validated private enquiry insertion and updated admin review; added the minimal Clients schema/RLS, protected CRUD and private-logo lifecycle, and published ordered logo-only Home section.
 - Live validation covered enquiry constraints/access, Client administrator and non-administrator behavior, logo upload/change/remove/delete, signed public rendering, order, unpublished filtering, empty state, database lint, TypeScript, lint, and build. Phase 8 was not started.
 
+### Phase 8 — Media / Image Management (completed 2026-09-03)
+
+- Completed optional Service and Case Study primary-image upload, signed admin preview, replacement/removal, alt-text validation, database path persistence, cleanup, and published-content signing using the existing private Supabase Storage architecture.
+- No migration was required: the existing content columns, private bucket, Storage RLS, and service-role signing boundary already matched the approved Phase 4 design. Shadow migration replay is drift-free.
+- Live local validation passed administrator upload, anonymous/non-admin rejection, published/draft visibility, direct private-download rejection, signed retrieval, replacement isolation, removal, and the alt-text database constraint. TypeScript, lint, production build, database lint, and public Service render checks passed.
+- Case Study public pages remain on their approved temporary fixtures; Phase 9 must replace those pages with the now media-capable published repository. Phase 9 was not started.
+
+### Phase 9 — Dynamic Public Website (completed 2026-09-03)
+
+- Connected Home featured Case Studies, both published listings, both slug detail routes, signed primary media, and the existing Case Study ↔ Service relationship to the server-only Supabase repository. The Service pages already connected before Phase 9 were retained and completed with related Case Studies.
+- Removed the temporary public fixture module; added listing loading, shared error recovery, honest empty states, and true HTTP 404 behavior for unknown/unpublished slugs.
+- Added five fictional, idempotent, removable local Case Study samples alongside the existing five Service samples. Automatic production seeding remains disabled.
+- Live checks covered Administrator create/update/publish/unpublish flow, public ordering/features, relationship privacy, signed/private images, listing/detail navigation, draft exclusion, HTTP 404s, database lint, TypeScript, lint, and production build.
+- Phase 10 was not started.
+- **LOCAL RUNTIME CORRECTION 2026-09-03:** moved the Supabase CLI ports to the reachable `5522x` range after Windows reserved the default `5432x` range. A fresh Supabase and Next.js start now serves Home, both listings, and representative details without repository errors; drafts remain 404.
+
+### Corrective CMS CRUD audit before Phase 10 (completed 2026-09-03)
+
+- Audited Services, repeatable Service children, Case Studies, Team, Clients, and Enquiries across admin UI/actions, database relationships, RLS, public visibility, and private Storage ownership.
+- Retained the approved Team/Client confirmed hard-delete controls and hardened their cleanup so an unrelated object can never be removed through a mismatched stored path; cleanup failures now produce an actionable warning.
+- Kept Service and Case Study deletion unexposed pending the documented archive-versus-hard-delete decision. Kept Enquiry deletion unavailable pending approved retention/anonymisation/legal authority. No migration or new CMS architecture was required.
+- Phase 10 was not started. Resolve the remaining deletion-policy decisions only if Phase 10 depends on them; otherwise the existing safe unpublish/status workflows can remain in place.
+
+- **CLIENT-RESOLVED FOLLOW-UP:** permanent deletion is now approved for every managed-content list. Visible confirmed Delete actions, protected server mutations, scoped media cleanup, relationship-safe Service deletion, Enquiry delete RLS, list refresh, and success feedback are implemented. This supersedes the earlier Service/Case Study/Enquiry UI deferral without starting Phase 10.
+
 ### Phase 3 — Implementation
 
 - Resolve the documented decision gates as needed, then implement only the approved public routes, protected admin CMS, dynamic Services/Case Studies/Enquiries, and cross-cutting requirements.

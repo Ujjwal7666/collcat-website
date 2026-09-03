@@ -1,4 +1,3 @@
-import { mockCaseStudies } from "@/app/(public)/_lib/mock-content";
 import { Button } from "@/app/_components/button";
 import { ClientLogoGrid } from "@/app/_components/client-logo-grid";
 import { CTASection } from "@/app/_components/cta-section";
@@ -10,14 +9,14 @@ import { SectionHeading } from "@/app/_components/section-heading";
 import { ServiceGrid } from "@/app/_components/service-grid";
 import { TextLink } from "@/app/_components/text-link";
 import { TeamGrid } from "@/app/_components/team-grid";
-import { getPublishedClients, getPublishedServices, getPublishedTeamMembers } from "@/app/_lib/content/published-content";
+import { getPublishedCaseStudies, getPublishedClients, getPublishedServices, getPublishedTeamMembers } from "@/app/_lib/content/published-content";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [services, teamMembers, clients] = await Promise.all([getPublishedServices(), getPublishedTeamMembers(), getPublishedClients()]);
+  const [services, caseStudies, teamMembers, clients] = await Promise.all([getPublishedServices(), getPublishedCaseStudies(), getPublishedTeamMembers(), getPublishedClients()]);
   const featuredServices = services.filter((service) => service.is_featured);
-  const featuredCaseStudies = mockCaseStudies.filter((caseStudy) => caseStudy.featured);
+  const featuredCaseStudies = caseStudies.filter((caseStudy) => caseStudy.is_featured);
 
   return (
     <>
@@ -51,7 +50,7 @@ export default async function HomePage() {
 
       <Section tone="subtle">
         <div className="flex flex-col justify-between gap-6 tablet:flex-row tablet:items-end">
-          <SectionHeading eyebrow="Services" title="Explore the consultancy offer." description="Illustrative service content is shown below while Collcat confirms the final catalogue." />
+          <SectionHeading eyebrow="Services" title="Explore the consultancy offer." description="Published Services are selected and ordered by Collcat." />
           <TextLink href="/services" className="shrink-0">
             View all services
           </TextLink>
@@ -63,7 +62,7 @@ export default async function HomePage() {
 
       <Section>
         <div className="flex flex-col justify-between gap-6 tablet:flex-row tablet:items-end">
-          <SectionHeading eyebrow="Case studies" title="Completed work, clearly distinguished." description="These fictionalised preview stories demonstrate how approved case studies will provide practical evidence of Collcat’s work." />
+          <SectionHeading eyebrow="Case studies" title="Completed work, clearly distinguished." description="Selected published Case Studies provide practical context for Collcat’s work." />
           <TextLink href="/projects" className="shrink-0">
             View case studies
           </TextLink>

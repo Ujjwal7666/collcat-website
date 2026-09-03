@@ -1,7 +1,13 @@
-import type { MockCaseStudy } from "@/app/(public)/_lib/mock-content";
 import { Section } from "@/app/_components/section";
 
-export function CaseStudyStory({ caseStudy }: { caseStudy: MockCaseStudy }) {
+type CaseStudyStoryData = {
+  story: string;
+  challenge: string | null;
+  approach: string | null;
+  outcome: string | null;
+};
+
+export function CaseStudyStory({ caseStudy }: { caseStudy: CaseStudyStoryData }) {
   const sections = [
     { title: "Story", content: caseStudy.story },
     { title: "Challenge", content: caseStudy.challenge },
@@ -22,7 +28,7 @@ export function CaseStudyStory({ caseStudy }: { caseStudy: MockCaseStudy }) {
           {sections.map((section) => (
             <section key={section.title}>
               <h3 className="font-serif text-2xl font-bold leading-tight text-primary">{section.title}</h3>
-              <p className="mt-3 leading-relaxed text-secondary">{section.content}</p>
+              <p className="mt-3 whitespace-pre-line leading-relaxed text-secondary">{section.content}</p>
             </section>
           ))}
         </div>

@@ -23,7 +23,7 @@ export type TeamMemberFormState = {
   errors?: Partial<Record<TeamMemberField, string>>;
 };
 
-export type DeleteTeamMemberState = { error?: string };
+export type DeleteTeamMemberState = { error?: string; warning?: string; deleted?: boolean };
 
 function text(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -94,6 +94,10 @@ function teamMemberPayload(formData: FormData): {
 
 function profileImagePath(memberId: string, image: File) {
   return `team-members/${memberId}/profile/${randomUUID()}.${profileImageExtensions.get(image.type)}`;
+}
+
+function isOwnedProfileImagePath(memberId: string, path: string) {
+  return path.startsWith(`team-members/${memberId}/profile/`);
 }
 
 async function hasValidProfileImageSignature(image: File) {
@@ -192,7 +196,7 @@ export async function updateTeamMember(_previousState: TeamMemberFormState, form
 export async function deleteTeamMember(_previousState: DeleteTeamMemberState, formData: FormData): Promise<DeleteTeamMemberState> {
   const id = text(formData, "id");
   await requireAdministrator(`/admin/team/${id}`);
-  if (!id || formData.get("confirmDelete") !== "on") return { error: "Confirm that you want to delete this team member." };
+  if (!id || !["on", "confirmed"].includes(String(formData.get("confirmDelete")))) return { error: "Confirm that you want to delete this team member." };
 
   const supabase = await createServerSupabaseClient();
   const { data: current, error: currentError } = await supabase.from("team_members").select("image_path").eq("id", id).maybeSingle();
@@ -200,8 +204,25 @@ export async function deleteTeamMember(_previousState: DeleteTeamMemberState, fo
 
   const { error } = await supabase.from("team_members").delete().eq("id", id);
   if (error) return { error: "The team member could not be deleted." };
-  if (current.image_path) await supabase.storage.from("content-media").remove([current.image_path]);
 
   revalidateTeamPages();
-  redirect("/admin/team");
+
+  if (current.image_path) {
+    if (!isOwnedProfileImagePath(id, current.image_path)) {
+      return {
+        deleted: true,
+        warning: "The team member was deleted, but the stored media reference was outside this record's managed path and was left untouched for safety.",
+      };
+    }
+
+    const { error: storageError } = await supabase.storage.from("content-media").remove([current.image_path]);
+    if (storageError) {
+      return {
+        deleted: true,
+        warning: "The team member was deleted, but the private profile image could not be removed. An administrator should retry Storage cleanup later.",
+      };
+    }
+  }
+
+  redirect(`/admin/team?deleted=${encodeURIComponent("Team member")}`);
 }

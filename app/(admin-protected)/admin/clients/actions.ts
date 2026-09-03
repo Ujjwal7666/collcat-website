@@ -14,7 +14,7 @@ const logoExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["i
 type ClientField = "name" | "displayOrder" | "logo";
 
 export type ClientFormState = { error?: string; errors?: Partial<Record<ClientField, string>> };
-export type DeleteClientState = { error?: string };
+export type DeleteClientState = { error?: string; warning?: string; deleted?: boolean };
 
 function text(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -54,6 +54,10 @@ async function hasValidLogoSignature(logo: File) {
 
 function logoPath(clientId: string, logo: File) {
   return `clients/${clientId}/logo/${randomUUID()}.${logoExtensions.get(logo.type)}`;
+}
+
+function isOwnedLogoPath(clientId: string, path: string) {
+  return path.startsWith(`clients/${clientId}/logo/`);
 }
 
 async function uploadLogo(clientId: string, logo: File) {
@@ -130,14 +134,31 @@ export async function updateClient(_previousState: ClientFormState, formData: Fo
 export async function deleteClient(_previousState: DeleteClientState, formData: FormData): Promise<DeleteClientState> {
   const id = text(formData, "id");
   await requireAdministrator(`/admin/clients/${id}`);
-  if (!id || formData.get("confirmDelete") !== "on") return { error: "Confirm that you want to delete this client." };
+  if (!id || !["on", "confirmed"].includes(String(formData.get("confirmDelete")))) return { error: "Confirm that you want to delete this client." };
 
   const supabase = await createServerSupabaseClient();
   const { data: current, error: currentError } = await supabase.from("clients").select("logo_path").eq("id", id).maybeSingle();
   if (currentError || !current) return { error: "The client record is unavailable." };
   const { error } = await supabase.from("clients").delete().eq("id", id);
   if (error) return { error: "The client could not be deleted." };
-  if (current.logo_path) await supabase.storage.from("content-media").remove([current.logo_path]);
   revalidateClientPages();
-  redirect("/admin/clients");
+
+  if (current.logo_path) {
+    if (!isOwnedLogoPath(id, current.logo_path)) {
+      return {
+        deleted: true,
+        warning: "The client was deleted, but the stored media reference was outside this record's managed path and was left untouched for safety.",
+      };
+    }
+
+    const { error: storageError } = await supabase.storage.from("content-media").remove([current.logo_path]);
+    if (storageError) {
+      return {
+        deleted: true,
+        warning: "The client was deleted, but the private logo could not be removed. An administrator should retry Storage cleanup later.",
+      };
+    }
+  }
+
+  redirect(`/admin/clients?deleted=${encodeURIComponent("Client")}`);
 }

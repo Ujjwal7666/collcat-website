@@ -3,6 +3,13 @@ import "server-only";
 import { createServerSupabaseClient } from "@/app/_lib/supabase/server";
 import { createServiceRoleSupabaseClient } from "@/app/_lib/supabase/service-role";
 
+async function signedMediaUrl(path: string | null) {
+  if (!path) return null;
+  const storage = createServiceRoleSupabaseClient().storage.from("content-media");
+  const { data, error } = await storage.createSignedUrl(path, 3600);
+  return error ? null : data.signedUrl;
+}
+
 export async function getPublishedServices() {
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase
@@ -14,11 +21,8 @@ export async function getPublishedServices() {
 
   if (error) throw new Error("Unable to load published services.");
 
-  const storage = createServiceRoleSupabaseClient().storage.from("content-media");
   return Promise.all(data.map(async (service) => {
-    if (!service.primary_image_path) return { ...service, imageUrl: null };
-    const { data: signed, error: signingError } = await storage.createSignedUrl(service.primary_image_path, 3600);
-    return { ...service, imageUrl: signingError ? null : signed.signedUrl };
+    return { ...service, imageUrl: await signedMediaUrl(service.primary_image_path) };
   }));
 }
 
@@ -37,11 +41,23 @@ export async function getPublishedService(slug: string) {
 
   if (error) throw new Error("Unable to load the published Service.");
   if (!data) return null;
-  if (!data.primary_image_path) return { ...data, imageUrl: null };
+  const { data: relatedCaseStudies, error: relatedError } = await supabase
+    .from("case_studies")
+    .select("id, title, slug, summary, primary_image_path, primary_image_alt")
+    .eq("service_id", data.id)
+    .eq("status", "published")
+    .order("sort_order", { ascending: true })
+    .order("title", { ascending: true });
+  if (relatedError) throw new Error("Unable to load related Case Studies.");
 
-  const storage = createServiceRoleSupabaseClient().storage.from("content-media");
-  const { data: signed, error: signingError } = await storage.createSignedUrl(data.primary_image_path, 3600);
-  return { ...data, imageUrl: signingError ? null : signed.signedUrl };
+  return {
+    ...data,
+    imageUrl: await signedMediaUrl(data.primary_image_path),
+    relatedCaseStudies: await Promise.all(relatedCaseStudies.map(async (caseStudy) => ({
+      ...caseStudy,
+      imageUrl: await signedMediaUrl(caseStudy.primary_image_path),
+    }))),
+  };
 }
 
 export async function getPublishedCaseStudies() {
@@ -55,7 +71,37 @@ export async function getPublishedCaseStudies() {
 
   if (error) throw new Error("Unable to load published case studies.");
 
-  return data;
+  const serviceIds = [...new Set(data.flatMap((caseStudy) => caseStudy.service_id ? [caseStudy.service_id] : []))];
+  const { data: services, error: servicesError } = serviceIds.length
+    ? await supabase.from("services").select("id, title, slug").in("id", serviceIds).eq("status", "published")
+    : { data: [], error: null };
+  if (servicesError) throw new Error("Unable to load related Services.");
+  const servicesById = new Map(services.map((service) => [service.id, service]));
+
+  return Promise.all(data.map(async (caseStudy) => ({
+    ...caseStudy,
+    imageUrl: await signedMediaUrl(caseStudy.primary_image_path),
+    relatedService: caseStudy.service_id ? servicesById.get(caseStudy.service_id) ?? null : null,
+  })));
+}
+
+export async function getPublishedCaseStudy(slug: string) {
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("case_studies")
+    .select()
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) throw new Error("Unable to load the published Case Study.");
+  if (!data) return null;
+
+  const { data: relatedService, error: serviceError } = data.service_id
+    ? await supabase.from("services").select("id, title, slug").eq("id", data.service_id).eq("status", "published").maybeSingle()
+    : { data: null, error: null };
+  if (serviceError) throw new Error("Unable to load the related Service.");
+
+  return { ...data, imageUrl: await signedMediaUrl(data.primary_image_path), relatedService };
 }
 
 export async function getPublishedTeamMembers() {

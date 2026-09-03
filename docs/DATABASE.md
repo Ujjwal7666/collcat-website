@@ -338,6 +338,7 @@ Public queries return published rows ordered by `display_order ASC, name ASC`. A
 | 7 | `20260829000100_service_content_structure.sql` | Approved optional Service sections, repeatable `service_approach_items` / `service_offerings`, indexes, timestamp triggers, transactional replacement function, grants, and published-parent/admin RLS. |
 | 8 | `20260829000200_contact_and_clients.sql` | Final Contact fields, legacy-enquiry preservation, `clients`, integrity/index/trigger, and published/admin RLS. |
 | 9 | `20260829000300_allow_service_role_enquiry_insert.sql` | Column-limited `service_role` enquiry insert grant for the validated server action; no anonymous policy or read access. |
+| 10 | `20260903000100_admin_enquiry_delete.sql` | Grants authenticated callers the table privilege needed for deletion while an Administrator-only RLS policy remains the deciding authorization boundary. |
 
 - **CONFIRMED IMPLEMENTED IN MIGRATIONS:** direct anonymous access is limited to published Services and Case Studies; there is no anonymous Enquiry policy. Authenticated non-administrators can only read their own administrator-membership row and published content.
 - **CONFIRMED IMPLEMENTED IN APPLICATION BOUNDARIES:** the service-role client is server-only and reserved for later validated enquiry insertion and verified signed-media URLs. Ordinary content mutations are intended to use the cookie session and RLS, not the service role.
@@ -348,6 +349,37 @@ Public queries return published rows ordered by `display_order ASC, name ASC`. A
 - **CONFIRMED IMPLEMENTED 2026-08-29:** the approved Contact form inserts through a validated server action and a column-limited server-only grant. Direct anonymous enquiry reads/writes remain denied. Privacy notice, retention/deletion, and production spam controls remain launch decisions.
 - **DEFERRED:** the Storage bucket has no final MIME, size, dimension, transformation, or signed-URL-lifetime configuration because those inputs remain unapproved. No UI can upload to it in this phase.
 - **HISTORICAL PHASE-6 BOUNDARY:** no public route consumed database content at that point. The 2026-08-29 approved Service extension now connects only Home Services, the Service listing, and Service details to published database records; other mock-driven public content remains unchanged.
+
+## Phase 8 media implementation — 2026-09-03
+
+- **CONFIRMED IMPLEMENTED:** existing nullable `services.primary_image_path` / `primary_image_alt` and `case_studies.primary_image_path` / `primary_image_alt` columns are now managed by the protected CMS. Existing constraints continue to require non-blank alt text whenever a path exists. Images remain optional, including for published records.
+- **CONFIRMED — NO MIGRATION REQUIRED:** migration `20260820000200_content.sql` already supplied the correct references and constraints, and `20260820000400_security_and_storage.sql` already supplied the private `content-media` bucket plus Administrator-only object policy. Phase 8 introduced no schema or policy change; clean shadow replay reports no drift.
+- **CONFIRMED IMPLEMENTED:** object paths are unique per upload beneath the owning record. Replacement updates the row before deleting only the prior object; removal clears both columns before object deletion; a failed insert/update cleans the newly uploaded object. This favours a valid database reference over aggressive cleanup if Storage itself is temporarily unavailable.
+- **PROPOSED technical safeguard:** Service and Case Study uploads accept JPEG, PNG, or WebP, verify MIME plus leading file signature, and allow at most 5 MiB. The Server Action body limit remains 6 MiB to accommodate form overhead.
+- **TO BE CONFIRMED before production publication:** final allowed formats, maximum file size, minimum/maximum dimensions or aspect ratios, optimisation policy, orphan-retention/reconciliation procedure, asset ownership/licence, client permission, and confidentiality approval. No dimension/transformation rule was invented in Phase 8.
+
+## Phase 9 published-content implementation — 2026-09-03
+
+- **CONFIRMED IMPLEMENTED:** public Service and Case Study listing/detail queries use the cookie-oriented server client under existing RLS and also include explicit `status = 'published'` filters. This prevents an authenticated Administrator session from widening public page results.
+- **CONFIRMED IMPLEMENTED:** lists order by `sort_order`, then title. Home selects `is_featured` only after published results are returned. Detail queries use unique slugs; absent and unpublished records resolve to HTTP 404.
+- **CONFIRMED IMPLEMENTED:** Case Study → Service and reverse Service → Case Study reads are separate published-only queries. A draft related Service is never exposed through a published Case Study.
+- **CONFIRMED — NO MIGRATION REQUIRED:** Phase 9 uses the existing entities, indexes, relationship, publication fields, media references, grants, and RLS policies. Database lint and the Phase 8 drift-free migration replay remain valid.
+- `supabase/dev-samples/services.sql` and `supabase/dev-samples/case-studies.sql` are manual, idempotent local fixtures. The latter contains five fictional `sample-*` Case Studies with varied optional sections, relationships, ordering, featured state, and one draft record. Neither file is automatic production seed data.
+
+## Pre-Phase-10 CRUD/deletion audit — 2026-09-03
+
+- **NO MIGRATION REQUIRED:** existing RLS already restricts Team and Client deletion to `private.is_admin()`. Anonymous and authenticated non-administrator mutations remain denied. Enquiries intentionally have no `DELETE` grant or policy, including for Administrators.
+- Team and Client are the only top-level CMS entities with approved permanent-delete UI. Each requires explicit form confirmation and a fresh server-side Administrator check. The application deletes the database row first, revalidates affected public/admin routes, and then removes only the record-owned private object path.
+- Media deletion is limited to `team-members/<team-id>/profile/` or `clients/<client-id>/logo/`. A mismatched legacy/corrupt path is never removed. Storage cleanup failure leaves a private orphan and returns a visible warning; it cannot restore the already-deleted row. A future orphan reconciliation/retention procedure remains **TO BE CONFIRMED**.
+- Service deletion remains unexposed pending the archive-versus-hard-delete decision. If later approved, the existing foreign keys would cascade its Approach/Offering children and set related `case_studies.service_id` to null; its owned primary image would also need scoped cleanup. Case Study deletion likewise remains unexposed pending the same policy and would require scoped primary-image cleanup.
+- Enquiry deletion/anonymisation, retention duration, and authorized deletion-request workflow remain **TO BE CONFIRMED** production decisions. `Closed` does not delete a record.
+
+### Client-resolved full CRUD deletion behavior
+
+- **CONFIRMED:** the client subsequently required actual list-level deletion for Services, Case Studies, Team, Clients, and Enquiries. Migration 10 adds only the missing authenticated Enquiry `DELETE` privilege and Administrator-only RLS policy; anonymous and non-administrator deletion remains denied.
+- Service deletion cascades only its owned Approach/Offering rows and sets related Case Study `service_id` values to null. Case Studies themselves remain intact. Service and Case Study primary images are removed only when their stored path matches the record-specific managed prefix.
+- Team and Client deletion retains the existing row-first, record-owned private-media cleanup. No deletion action receives or uses a service-role credential.
+- Enquiry deletion permanently removes the private row and has no media or dependent relationship. CMS deletion authority is resolved; production retention timing, legal/privacy wording, request identity verification, and anonymisation policy remain **TO BE CONFIRMED**.
 
 ## Phase 6 — Authentication and security implementation
 

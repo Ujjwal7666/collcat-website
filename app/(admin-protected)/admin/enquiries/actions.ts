@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAdministrator } from "@/app/_lib/supabase/admin";
@@ -7,6 +8,7 @@ import type { EnquiryStatus } from "@/app/_lib/supabase/database.types";
 import { createServerSupabaseClient } from "@/app/_lib/supabase/server";
 
 export type EnquiryStatusState = { error?: string };
+export type DeleteEnquiryState = { error?: string };
 
 export async function updateEnquiryStatus(_previousState: EnquiryStatusState, formData: FormData): Promise<EnquiryStatusState> {
   const idValue = formData.get("id");
@@ -28,4 +30,18 @@ export async function updateEnquiryStatus(_previousState: EnquiryStatusState, fo
 
   if (error) return { error: "The enquiry status could not be updated." };
   redirect(`/admin/enquiries/${id}`);
+}
+
+export async function deleteEnquiry(_previousState: DeleteEnquiryState, formData: FormData): Promise<DeleteEnquiryState> {
+  const idValue = formData.get("id");
+  const id = typeof idValue === "string" ? idValue : "";
+  await requireAdministrator("/admin/enquiries");
+  if (!id || formData.get("confirmDelete") !== "confirmed") return { error: "Confirm that you want to permanently delete this enquiry." };
+  const supabase = await createServerSupabaseClient();
+  const { data: current, error: currentError } = await supabase.from("enquiries").select("first_name, last_name").eq("id", id).maybeSingle();
+  if (currentError || !current) return { error: "The enquiry record is unavailable." };
+  const { error } = await supabase.from("enquiries").delete().eq("id", id);
+  if (error) return { error: "The enquiry could not be deleted." };
+  revalidatePath("/admin/enquiries");
+  redirect(`/admin/enquiries?deleted=${encodeURIComponent(`${current.first_name} ${current.last_name}`)}`);
 }
